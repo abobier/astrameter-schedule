@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import tempfile
 import threading
 import unittest
@@ -17,6 +18,8 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from app.client import AstraMeterClient
+from app.entrypoint import parse_id
+from app.main import DEFAULT_LISTEN_PORT
 from app.models import (
     DEFAULT_CONFIG,
     compute_next_transition,
@@ -443,6 +446,32 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertFalse(self.mock_state.auto_target)
         self.assertEqual(self.mock_state.manual_target_w, 0.0)
+
+
+class EntrypointAndDefaultsTests(unittest.TestCase):
+    def test_default_listen_port_is_52501(self) -> None:
+        self.assertEqual(DEFAULT_LISTEN_PORT, 52501)
+
+    def test_parse_id_valid_defaults_and_invalid(self) -> None:
+        key = "ASTRAMETER_TEST_UID"
+        prev = os.environ.pop(key, None)
+        try:
+            self.assertEqual(parse_id(key, 10001), 10001)
+            os.environ[key] = "  "
+            self.assertEqual(parse_id(key, 10001), 10001)
+            os.environ[key] = "1000"
+            self.assertEqual(parse_id(key, 10001), 1000)
+            os.environ[key] = "0"
+            self.assertEqual(parse_id(key, 10001), 0)
+            for bad in ("-1", "abc", "1000.5"):
+                os.environ[key] = bad
+                with self.assertRaises(ValueError):
+                    parse_id(key, 10001)
+        finally:
+            if prev is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = prev
 
 
 if __name__ == "__main__":

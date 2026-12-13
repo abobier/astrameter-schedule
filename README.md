@@ -4,7 +4,7 @@ Extension compagnon pour **[tomquist/AstraMeter](https://github.com/tomquist/Ast
 
 ## Fonctionnement
 
-- **Surcharge transparente** : `astrameter-schedule` se place devant le conteneur officiel `ghcr.io/tomquist/astrameter:latest` (même port `52500`) sans modifier l'image d'origine.
+- **Surcharge transparente** : `astrameter-schedule` écoute par défaut sur le port `52501` (configurable via `LISTEN_PORT`) et relaie toutes les routes vers `astrameter:52500` sans modifier l'image d'origine.
 - **Un seul point d'accès** :
   - `/` (et `/config`, `/api/status`, etc.) → dashboard AstraMeter avec un bouton flottant `⏱ Planning` en bas à droite ;
   - `/schedule` → interface web du planificateur ;
@@ -33,9 +33,10 @@ ghcr.io/abobier/astrameter-schedule:latest
    ```bash
    docker compose up -d
    ```
+   Les variables `PUID` et `PGID` ajustent automatiquement les droits du dossier monté sur `/data` au démarrage.
 3. Si vous utilisez un reverse proxy (ex. Nginx Proxy Manager sur `astrameter.example.lan`), pointez :
    - **Forward Hostname / IP** : `astrameter-schedule` *(ou l'IP de votre hôte Docker)*
-   - **Forward Port** : `52500`
+   - **Forward Port** : `52501` *(ou la valeur choisie pour `LISTEN_PORT`)*
    - **Websockets Support** : activé
 
 Vous accédez alors directement au dashboard AstraMeter sur `http://astrameter.example.lan` et au planificateur sur `http://astrameter.example.lan/schedule`.
@@ -46,11 +47,13 @@ Vous accédez alors directement au dashboard AstraMeter sur `http://astrameter.e
 
 | Variable | Défaut | Description |
 |---|---|---|
+| `PUID` | `10001` | UID appliqué au dossier `/data` et au processus |
+| `PGID` | `10001` | GID appliqué au dossier `/data` et au processus |
 | `ASTRAMETER_URL` | `http://astrameter:52500` | URL interne du conteneur AstraMeter |
 | `ASTRAMETER_HOST_HEADER` | `localhost:52500` | En-tête `Host` utilisé par les appels internes du scheduler |
 | `SCHEDULE_FILE` | `/data/schedule.json` | Chemin du fichier JSON de persistance |
 | `LISTEN_HOST` | `0.0.0.0` | Adresse d'écoute |
-| `LISTEN_PORT` | `52500` | Port HTTP d'écoute |
+| `LISTEN_PORT` | `52501` | Port HTTP d'écoute |
 | `POLL_INTERVAL_S` | `15` | Fréquence d'évaluation du planning (secondes) |
 | `PROXY_ENABLED` | `true` | Active le reverse proxy vers AstraMeter |
 | `TZ` | `Europe/Brussels` | Fuseau horaire utilisé pour les créneaux |

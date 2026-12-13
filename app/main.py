@@ -12,6 +12,8 @@ from app.client import AstraMeterClient
 from app.scheduler import SchedulerService
 from app.server import create_server
 
+DEFAULT_LISTEN_PORT = 52501
+
 
 def _env_bool(name: str, default: bool) -> bool:
     raw = os.environ.get(name)
@@ -32,7 +34,7 @@ def main() -> int:
     host_header = os.environ.get("ASTRAMETER_HOST_HEADER", "localhost:52500")
     schedule_file = Path(os.environ.get("SCHEDULE_FILE", "/data/schedule.json"))
     listen_host = os.environ.get("LISTEN_HOST", "0.0.0.0")
-    listen_port = int(os.environ.get("LISTEN_PORT", "52500"))
+    listen_port = int(os.environ.get("LISTEN_PORT", str(DEFAULT_LISTEN_PORT)))
     poll_interval_s = float(os.environ.get("POLL_INTERVAL_S", "15"))
     proxy_enabled = _env_bool("PROXY_ENABLED", True)
     tz_name = os.environ.get("TZ", "Europe/Brussels")

@@ -6,7 +6,10 @@ LABEL org.opencontainers.image.source="https://github.com/abobier/astrameter-sch
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    TZ=Europe/Brussels
+    TZ=Europe/Brussels \
+    LISTEN_PORT=52501 \
+    PUID=10001 \
+    PGID=10001
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends tzdata \
@@ -18,11 +21,9 @@ COPY app/ /app/app/
 
 RUN mkdir -p /data && chown -R appuser:appuser /app /data
 
-USER appuser
-
-EXPOSE 52500
+EXPOSE 52501
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:52500/api/schedule/health', timeout=3)" || exit 1
+    CMD python3 -c "import os, urllib.request; port=os.environ.get('LISTEN_PORT', '52501'); urllib.request.urlopen(f'http://127.0.0.1:{port}/api/schedule/health', timeout=3)" || exit 1
 
-CMD ["python3", "-m", "app.main"]
+CMD ["python3", "-m", "app.entrypoint"]

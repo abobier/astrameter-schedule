@@ -18,23 +18,23 @@ services:
     depends_on:
       - astrameter
     environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
       - TZ=${TZ:-Europe/Brussels}
       - LOG_LEVEL=INFO
       - ASTRAMETER_URL=http://astrameter:52500
       - ASTRAMETER_HOST_HEADER=localhost:52500
       - SCHEDULE_FILE=/data/schedule.json
+      - LISTEN_PORT=52501
       - POLL_INTERVAL_S=15
       - PROXY_ENABLED=true
     ports:
-      - "52500:52500"
+      - "52501:52501"
     volumes:
-      - schedule-data:/data
+      - ./schedule-data:/data
     # Example if running behind a reverse proxy + macvlan VLAN setup instead of host mode:
     # networks:
     #   - proxy_network
-
-volumes:
-  schedule-data:
 
 # Example optional macvlan VLAN network for IoT isolation:
 # networks:
