@@ -285,6 +285,7 @@ class SchedulerService:
         astrameter_info: dict[str, Any] = {
             "online": False,
             "error": None,
+            "version": None,
             "consumers": [],
             "grid_total_w": None,
         }
@@ -295,9 +296,11 @@ class SchedulerService:
             devices = status.get("devices", [])
             if devices:
                 grid_total = devices[0].get("grid", {}).get("grid_total_w")
+            version = status.get("service", {}).get("version")
             astrameter_info = {
                 "online": True,
                 "error": None,
+                "version": version,
                 "consumers": consumers,
                 "grid_total_w": grid_total,
             }

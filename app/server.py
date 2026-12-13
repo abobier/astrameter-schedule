@@ -31,27 +31,43 @@ HOP_BY_HOP_HEADERS = frozenset(
     }
 )
 
-FLOATING_LINK_SNIPPET = (
-    '<a href="/schedule" '
-    'style="position:fixed;right:16px;bottom:16px;z-index:9999;'
-    "padding:9px 14px;border-radius:999px;"
-    "background:#1e293b;color:#e2e8f0;border:1px solid #3b82f6;"
-    "font-family:system-ui,sans-serif;font-size:13px;font-weight:600;"
-    'text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.45);">'
-    "⏱ Planning</a>"
+TAB_INJECTION_SCRIPT = (
+    '<script data-astrameter-schedule-nav="1">'
+    "(function(){"
+    "function ensureTab(){"
+    'var nav=document.querySelector("nav.tabs");'
+    'if(!nav||nav.querySelector("[data-astrameter-schedule-tab]"))return;'
+    'var a=document.createElement("a");'
+    'a.className="tab";'
+    'a.href="/schedule";'
+    'a.setAttribute("data-astrameter-schedule-tab","1");'
+    'a.style.textDecoration="none";'
+    'a.style.display="inline-flex";'
+    'a.style.alignItems="center";'
+    'a.textContent="Planning";'
+    "nav.appendChild(a);"
+    "}"
+    'if(document.readyState==="loading"){'
+    'document.addEventListener("DOMContentLoaded",ensureTab);'
+    "}else{ensureTab();}"
+    "var obs=new MutationObserver(ensureTab);"
+    'var root=document.getElementById("app")||document.body||document.documentElement;'
+    "if(root)obs.observe(root,{childList:true,subtree:true});"
+    "})();"
+    "</script>"
 )
 
 
 def inject_schedule_link(html_bytes: bytes) -> bytes:
-    """Inject a discrete floating Planning link before </body> on AstraMeter's dashboard."""
+    """Inject a native Planning tab script before </body> on AstraMeter's dashboard."""
     text = html_bytes.decode("utf-8", errors="replace")
-    if "/schedule" in text:
+    if "data-astrameter-schedule-nav" in text:
         return html_bytes
     idx = text.lower().rfind("</body>")
     if idx != -1:
-        patched = text[:idx] + FLOATING_LINK_SNIPPET + text[idx:]
+        patched = text[:idx] + TAB_INJECTION_SCRIPT + text[idx:]
     else:
-        patched = text + FLOATING_LINK_SNIPPET
+        patched = text + TAB_INJECTION_SCRIPT
     return patched.encode("utf-8")
 
 

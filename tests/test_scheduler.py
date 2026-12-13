@@ -67,6 +67,7 @@ class MockAstraMeterState:
             return {
                 "schema_version": 1,
                 "rev": self.rev,
+                "service": {"version": "2.5.0"},
                 "devices": [
                     {
                         "kind": "ct002",
@@ -412,23 +413,39 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertTrue(self.mock_state.auto_target)
 
     def test_http_ui_api_and_transparent_proxy(self) -> None:
-        # 1) Schedule web UI
+        # 1) Schedule web UI uses AstraMeter chrome, theme, tabs, and 800/2500 W controls
         code, ctype, raw = self._req("/schedule")
         self.assertEqual(code, 200)
         self.assertIn("text/html", ctype)
         schedule_html = raw.decode("utf-8")
-        self.assertIn("AstraMeter Schedule", schedule_html)
+        self.assertIn("<h1>AstraMeter</h1>", schedule_html)
+        self.assertIn('class="bar"', schedule_html)
+        self.assertIn('<nav class="tabs">', schedule_html)
+        for tab_href in (
+            "/#/overview",
+            "/#/batteries",
+            "/#/sources",
+            "/#/config",
+            "/#/diagnostics",
+        ):
+            self.assertIn(tab_href, schedule_html)
+        self.assertIn('href="/schedule" aria-current="page"', schedule_html)
+        self.assertIn("astrameter.theme", schedule_html)
         self.assertIn("quickOverride('charge', 800)", schedule_html)
         self.assertIn("quickOverride('charge', 2500)", schedule_html)
         self.assertIn('<option value="800"', schedule_html)
         self.assertIn('<option value="2500"', schedule_html)
 
-        # 2) Proxied AstraMeter root injects floating Planning link
+        # 2) Proxied AstraMeter root injects native Planning tab into nav.tabs
         code, ctype, raw = self._req("/")
         self.assertEqual(code, 200)
         html = raw.decode("utf-8")
         self.assertIn("<h1>AstraMeter</h1>", html)
-        self.assertIn('href="/schedule"', html)
+        self.assertIn("data-astrameter-schedule-nav", html)
+        self.assertIn("data-astrameter-schedule-tab", html)
+        self.assertIn("nav.tabs", html)
+        self.assertIn("/schedule", html)
+        self.assertNotIn("position:fixed", html)
 
         # 3) Proxied /api/status works transparently
         code, _, raw = self._req("/api/status")
@@ -436,11 +453,12 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         status_json = json.loads(raw.decode("utf-8"))
         self.assertEqual(status_json["devices"][0]["device_id"], "device-1")
 
-        # 4) GET /api/schedule returns snapshot
+        # 4) GET /api/schedule returns snapshot including service version
         code, _, raw = self._req("/api/schedule")
         self.assertEqual(code, 200)
         snap = json.loads(raw.decode("utf-8"))
         self.assertTrue(snap["astrameter"]["online"])
+        self.assertEqual(snap["astrameter"]["version"], "2.5.0")
         self.assertEqual(len(snap["astrameter"]["consumers"]), 1)
 
         # 5) PUT /api/schedule updates config and rejects invalid payloads
