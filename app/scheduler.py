@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from app.client import AstraMeterClient
 from app.models import (
+    ALLOWED_CHARGE_POWERS,
     VALID_ACTIONS,
     compute_next_transition,
     load_config,
@@ -230,6 +231,10 @@ class SchedulerService:
             raise ValueError("power_w doit être compris entre 0 et 10000")
         if norm_action in ("auto", "idle"):
             power_int = 0
+        elif norm_action == "charge" and power_int not in ALLOWED_CHARGE_POWERS:
+            raise ValueError(
+                "En charge forcée, la puissance doit être 800 W ou 2500 W"
+            )
 
         when = self.now()
         with self._lock:

@@ -330,6 +330,7 @@
         <h2 class="card-title">Actions rapides &amp; Activation</h2>
         <div class="row" style="gap:8px;">
           <button class="btn btn-sm" type="button" onclick="quickOverride('charge', 800)">⚡ Charge 800 W</button>
+          <button class="btn btn-sm" type="button" onclick="quickOverride('charge', 2500)">⚡ Charge 2500 W</button>
           <button class="btn btn-sm" type="button" onclick="quickOverride('idle', 0)">⏸ Veille 0 W</button>
           <button class="btn btn-sm" type="button" onclick="quickOverride('auto', 0)">♻ Mode Auto</button>
         </div>
@@ -577,11 +578,28 @@
         return;
       }
       tbody.innerHTML = cfg.rules.map((r, idx) => {
-        const needsPower = r.action === "charge" || r.action === "discharge";
         const dayBtns = DAYS.map((dName, dIdx) => {
           const active = r.days.includes(dIdx);
           return `<button type="button" class="pill day-pill ${active ? "active" : ""}" onclick="toggleDay(${idx}, ${dIdx})">${dName}</button>`;
         }).join("");
+        let powerControlHtml = "";
+        if (r.action === "charge") {
+          const chargePower = r.power_w === 2500 ? 2500 : 800;
+          powerControlHtml = `
+            <select class="power-input" onchange="updateRule(${idx}, 'power_w', Number(this.value))">
+              <option value="800" ${chargePower === 800 ? "selected" : ""}>800 W</option>
+              <option value="2500" ${chargePower === 2500 ? "selected" : ""}>2500 W</option>
+            </select>
+          `;
+        } else if (r.action === "discharge") {
+          powerControlHtml = `
+            <input class="power-input" type="number" min="0" max="10000" step="50"
+              value="${r.power_w}"
+              onchange="updateRule(${idx}, 'power_w', Number(this.value))" />
+          `;
+        } else {
+          powerControlHtml = `<input class="power-input" type="number" value="0" disabled />`;
+        }
         return `
           <tr>
             <td><input type="checkbox" ${r.enabled ? "checked" : ""} onchange="updateRule(${idx}, 'enabled', this.checked)" /></td>
@@ -595,12 +613,7 @@
                 <option value="discharge" ${r.action === "discharge" ? "selected" : ""}>Décharge forcée</option>
               </select>
             </td>
-            <td>
-              <input class="power-input" type="number" min="0" max="10000" step="50"
-                value="${needsPower ? r.power_w : 0}"
-                ${needsPower ? "" : "disabled"}
-                onchange="updateRule(${idx}, 'power_w', Number(this.value))" />
-            </td>
+            <td>${powerControlHtml}</td>
             <td><input class="label-input" type="text" maxlength="80" value="${escapeHtml(r.label)}" onchange="updateRule(${idx}, 'label', this.value)" /></td>
             <td><button class="btn btn-sm btn-danger" type="button" onclick="deleteRule(${idx})">✕</button></td>
           </tr>
@@ -646,6 +659,8 @@
       draftConfig.rules[idx].action = action;
       if (action === "auto" || action === "idle") {
         draftConfig.rules[idx].power_w = 0;
+      } else if (action === "charge") {
+        draftConfig.rules[idx].power_w = draftConfig.rules[idx].power_w === 2500 ? 2500 : 800;
       } else if (!draftConfig.rules[idx].power_w) {
         draftConfig.rules[idx].power_w = 800;
       }

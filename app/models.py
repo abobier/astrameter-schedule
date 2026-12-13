@@ -16,6 +16,7 @@ TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
 VALID_ACTIONS = frozenset({"charge", "discharge", "idle", "auto"})
 VALID_OFF_SEASON_ACTIONS = frozenset({"auto", "idle", "charge", "discharge", "none"})
+ALLOWED_CHARGE_POWERS = (800, 2500)
 MAX_POWER_W = 10000.0
 MAX_RULES = 100
 
@@ -118,6 +119,13 @@ def _require_power(value: Any, field: str) -> int:
     return int(round(num))
 
 
+def _require_charge_power(value: Any, field: str) -> int:
+    power = _require_power(value, field)
+    if power not in ALLOWED_CHARGE_POWERS:
+        raise ValueError(f"{field} must be 800 or 2500 W for forced charge")
+    return power
+
+
 def validate_config(data: Any) -> dict[str, Any]:
     """Validate and normalize a schedule configuration dictionary."""
     if not isinstance(data, dict):
@@ -144,11 +152,16 @@ def validate_config(data: Any) -> dict[str, Any]:
         raise ValueError(
             f"off_season_action.action must be one of {sorted(VALID_OFF_SEASON_ACTIONS)}"
         )
-    off_power = _require_power(
-        raw_off.get("power_w", 0), "off_season_action.power_w"
-    )
-    if off_action in ("auto", "idle", "none"):
-        off_power = 0
+    if off_action == "charge":
+        off_power = _require_charge_power(
+            raw_off.get("power_w", 800), "off_season_action.power_w"
+        )
+    else:
+        off_power = _require_power(
+            raw_off.get("power_w", 0), "off_season_action.power_w"
+        )
+        if off_action in ("auto", "idle", "none"):
+            off_power = 0
 
     raw_target = data.get("target", DEFAULT_CONFIG["target"])
     if not isinstance(raw_target, dict):
@@ -194,9 +207,14 @@ def validate_config(data: Any) -> dict[str, Any]:
                 f"rules[{idx}].action must be one of {sorted(VALID_ACTIONS)}"
             )
 
-        power_w = _require_power(item.get("power_w", 0), f"rules[{idx}].power_w")
-        if action in ("auto", "idle"):
-            power_w = 0
+        if action == "charge":
+            power_w = _require_charge_power(
+                item.get("power_w", 800), f"rules[{idx}].power_w"
+            )
+        else:
+            power_w = _require_power(item.get("power_w", 0), f"rules[{idx}].power_w")
+            if action in ("auto", "idle"):
+                power_w = 0
 
         label = str(item.get("label", "")).strip()[:80]
         rules.append(

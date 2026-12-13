@@ -144,10 +144,10 @@ class ModelsTests(unittest.TestCase):
             self.assertEqual(len(loaded["rules"]), 5)
 
             modified = copy.deepcopy(loaded)
-            modified["rules"][0]["power_w"] = 1200
+            modified["rules"][0]["power_w"] = 2500
             save_config(cfg_path, modified)
             reloaded = load_config(cfg_path)
-            self.assertEqual(reloaded["rules"][0]["power_w"], 1200)
+            self.assertEqual(reloaded["rules"][0]["power_w"], 2500)
 
     def test_validation_rejects_bad_inputs(self) -> None:
         bad_cases = [
@@ -192,6 +192,23 @@ class ModelsTests(unittest.TestCase):
                         "power_w": 99999,
                     }
                 ],
+            },
+            {
+                **DEFAULT_CONFIG,
+                "rules": [
+                    {
+                        "id": "x",
+                        "enabled": True,
+                        "time": "00:00",
+                        "days": [0],
+                        "action": "charge",
+                        "power_w": 1200,
+                    }
+                ],
+            },
+            {
+                **DEFAULT_CONFIG,
+                "off_season_action": {"action": "charge", "power_w": 500},
             },
         ]
         for case in bad_cases:
@@ -242,7 +259,7 @@ class ModelsTests(unittest.TestCase):
                         "time": "23:00",
                         "days": [4],  # Friday
                         "action": "charge",
-                        "power_w": 1000,
+                        "power_w": 2500,
                         "label": "Vendredi soir",
                     },
                     {
@@ -263,7 +280,7 @@ class ModelsTests(unittest.TestCase):
         self.assertIsNotNone(slot)
         assert slot is not None
         self.assertEqual(slot.action, "charge")
-        self.assertEqual(slot.power_w, 1000)
+        self.assertEqual(slot.power_w, 2500)
 
     def test_next_transition_across_season_boundary(self) -> None:
         cfg = copy.deepcopy(DEFAULT_CONFIG)
@@ -399,7 +416,12 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         code, ctype, raw = self._req("/schedule")
         self.assertEqual(code, 200)
         self.assertIn("text/html", ctype)
-        self.assertIn("AstraMeter Schedule", raw.decode("utf-8"))
+        schedule_html = raw.decode("utf-8")
+        self.assertIn("AstraMeter Schedule", schedule_html)
+        self.assertIn("quickOverride('charge', 800)", schedule_html)
+        self.assertIn("quickOverride('charge', 2500)", schedule_html)
+        self.assertIn('<option value="800"', schedule_html)
+        self.assertIn('<option value="2500"', schedule_html)
 
         # 2) Proxied AstraMeter root injects floating Planning link
         code, ctype, raw = self._req("/")
@@ -425,21 +447,33 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         bad_code, _, _ = self._req("/api/schedule", method="PUT", body={"enabled": "no"})
         self.assertEqual(bad_code, 400)
 
+        bad_power_cfg = copy.deepcopy(snap["config"])
+        bad_power_cfg["rules"][0]["power_w"] = 1000
+        bad_power_code, _, _ = self._req("/api/schedule", method="PUT", body=bad_power_cfg)
+        self.assertEqual(bad_power_code, 400)
+
         new_cfg = copy.deepcopy(snap["config"])
-        new_cfg["rules"][0]["power_w"] = 1000
+        new_cfg["rules"][0]["power_w"] = 2500
         code, _, raw = self._req("/api/schedule", method="PUT", body=new_cfg)
         self.assertEqual(code, 200)
-        self.assertEqual(json.loads(raw.decode("utf-8"))["config"]["rules"][0]["power_w"], 1000)
+        self.assertEqual(json.loads(raw.decode("utf-8"))["config"]["rules"][0]["power_w"], 2500)
 
-        # 6) POST /api/schedule/override applies immediately
-        code, _, raw = self._req(
+        # 6) POST /api/schedule/override rejects non-800/2500 charge and applies valid ones
+        bad_ovr_code, _, _ = self._req(
             "/api/schedule/override",
             method="POST",
             body={"action": "charge", "power_w": 950},
         )
+        self.assertEqual(bad_ovr_code, 400)
+
+        code, _, raw = self._req(
+            "/api/schedule/override",
+            method="POST",
+            body={"action": "charge", "power_w": 2500},
+        )
         self.assertEqual(code, 200)
         self.assertFalse(self.mock_state.auto_target)
-        self.assertEqual(self.mock_state.manual_target_w, -950.0)
+        self.assertEqual(self.mock_state.manual_target_w, -2500.0)
 
         # 7) POST /api/schedule/sync re-applies current slot (22:30 -> idle 0 W)
         code, _, raw = self._req("/api/schedule/sync", method="POST", body={})
