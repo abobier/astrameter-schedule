@@ -1,0 +1,51 @@
+services:
+  astrameter:
+    image: ghcr.io/tomquist/astrameter:latest
+    container_name: astrameter
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - TZ=${TZ:-Europe/Brussels}
+      - LOG_LEVEL=info
+    volumes:
+      - ./config.ini:/app/config.ini
+
+  astrameter-schedule:
+    image: ghcr.io/abobier/astrameter-schedule:latest
+    # build: .
+    container_name: astrameter-schedule
+    restart: unless-stopped
+    depends_on:
+      - astrameter
+    environment:
+      - TZ=${TZ:-Europe/Brussels}
+      - LOG_LEVEL=INFO
+      - ASTRAMETER_URL=http://astrameter:52500
+      - ASTRAMETER_HOST_HEADER=localhost:52500
+      - SCHEDULE_FILE=/data/schedule.json
+      - POLL_INTERVAL_S=15
+      - PROXY_ENABLED=true
+    ports:
+      - "52500:52500"
+    volumes:
+      - schedule-data:/data
+    # Example if running behind a reverse proxy + macvlan VLAN setup instead of host mode:
+    # networks:
+    #   - proxy_network
+
+volumes:
+  schedule-data:
+
+# Example optional macvlan VLAN network for IoT isolation:
+# networks:
+#   proxy_network:
+#     external: true
+#   iot_vlan:
+#     driver: macvlan
+#     driver_opts:
+#       parent: eth0.12
+#     ipam:
+#       config:
+#         - subnet: 192.168.2.0/24
+#           ip_range: 192.168.2.100/32
+#           gateway: 192.168.2.1

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.git/
+tests/
+schedule-data/
+config.ini
+.env

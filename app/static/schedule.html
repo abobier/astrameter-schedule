@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AstraMeter Schedule — Planning batterie</title>
+  <style>
+    :root {
+      --bg: #0f141b;
+      --surface: #171e27;
+      --surface-2: #1e2733;
+      --border: #2c3849;
+      --text: #e6edf5;
+      --muted: #8fa1b7;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --charge: #06b6d4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: #263140; border-color: #3f5067; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-danger { color: #fca5a5; border-color: #7f1d1d; background: #2a1417; }
+    .btn-danger:hover { background: #3f1b20; }
+
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.14); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+    .badge-err { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .badge-charge { background: rgba(6, 182, 212, 0.14); color: #67e8f9; border-color: rgba(6, 182, 212, 0.35); }
+    .badge-warn { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .badge-muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 180px;
+    }
+    label.field-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    input[type="text"], input[type="number"], input[type="time"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 0.875rem;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+    .switch-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pill.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+    .day-pill {
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 9px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 0.86rem;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .table-wrap { overflow-x: auto; }
+    .power-input { width: 92px; }
+    .label-input { width: 175px; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      padding: 11px 16px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.875rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 9999;
+    }
+    .toast.show { display: block; }
+    .toast.ok { border-color: var(--ok); }
+    .toast.err { border-color: var(--err); }
+
+    .unsaved-banner {
+      display: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .unsaved-banner.show { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>⏱ AstraMeter Schedule</h1>
+        <div class="subtitle">Programmation horaire &amp; saisonnière pour Marstek / AstraMeter</div>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="/">← Dashboard AstraMeter</a>
+        <button class="btn" id="btn-sync" type="button">⟳ Synchroniser maintenant</button>
+        <button class="btn btn-primary" id="btn-save" type="button">Enregistrer le planning</button>
+      </div>
+    </header>
+
+    <div class="unsaved-banner" id="unsaved-banner">
+      <span>Modifications non enregistrées dans le planning.</span>
+      <div class="row" style="gap:8px;">
+        <button class="btn btn-sm" id="btn-discard" type="button">Annuler</button>
+        <button class="btn btn-sm btn-primary" id="btn-save-banner" type="button">Enregistrer</button>
+      </div>
+    </div>
+
+    <section class="status-strip">
+      <div class="stat-card">
+        <div class="stat-label">AstraMeter</div>
+        <div class="stat-value" id="stat-astra">—</div>
+        <div class="stat-sub" id="stat-grid">Réseau : —</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Batterie détectée</div>
+        <div class="stat-value" id="stat-battery">—</div>
+        <div class="stat-sub" id="stat-battery-mode">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Créneau actif</div>
+        <div class="stat-value" id="stat-slot">—</div>
+        <div class="stat-sub" id="stat-season">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Prochaine bascule</div>
+        <div class="stat-value" id="stat-next">—</div>
+        <div class="stat-sub" id="stat-clock">—</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Actions rapides &amp; Activation</h2>
+        <div class="row" style="gap:8px;">
+          <button class="btn btn-sm" type="button" onclick="quickOverride('charge', 800)">⚡ Charge 800 W</button>
+          <button class="btn btn-sm" type="button" onclick="quickOverride('idle', 0)">⏸ Veille 0 W</button>
+          <button class="btn btn-sm" type="button" onclick="quickOverride('auto', 0)">♻ Mode Auto</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="switch-label">
+          <input type="checkbox" id="cfg-enabled" />
+          <span>Scheduler activé</span>
+        </label>
+        <label class="switch-label">
+          <input type="checkbox" id="cfg-sync-startup" />
+          <span>Synchroniser automatiquement au démarrage</span>
+        </label>
+        <div class="field">
+          <label class="field-label" for="cfg-target">Batterie cible</label>
+          <select id="cfg-target">
+            <option value="all|all">Toutes les batteries</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Saison active &amp; Hors saison</h2>
+        <div class="row" style="gap:8px;">
+          <button class="btn btn-sm" type="button" onclick="setMonths([11,12,1,2,3])">Hiver (Nov–Mar)</button>
+          <button class="btn btn-sm" type="button" onclick="setMonths([1,2,3,4,5,6,7,8,9,10,11,12])">Toute l'année</button>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label class="field-label">Mois où le planning ci-dessous s'applique</label>
+        <div class="pill-group" id="months-pills"></div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label class="field-label" for="cfg-off-action">Comportement hors saison</label>
+          <select id="cfg-off-action">
+            <option value="auto">Mode Auto (autoconsommation)</option>
+            <option value="idle">Veille (0 W)</option>
+            <option value="none">Ne rien faire (laisser tel quel)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Créneaux horaires</h2>
+        <div class="row" style="gap:8px;">
+          <button class="btn btn-sm" type="button" id="btn-preset-wallonie">Modèle Bihoraire Wallonie 2026</button>
+          <button class="btn btn-sm btn-primary" type="button" id="btn-add-rule">+ Ajouter un créneau</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Actif</th>
+              <th>Heure</th>
+              <th>Jours</th>
+              <th>Action</th>
+              <th>Puissance (W)</th>
+              <th>Libellé</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rules-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Historique récent</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date / Heure</th>
+              <th>Déclencheur</th>
+              <th>Action</th>
+              <th>Libellé</th>
+              <th>Résultat</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr><td colspan="5" style="color:var(--muted);">Aucun événement enregistré.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"];
+    const DAYS = ["L", "M", "M", "J", "V", "S", "D"];
+    const ACTION_LABELS = {
+      charge: "Charge forcée",
+      discharge: "Décharge forcée",
+      idle: "Veille (0 W)",
+      auto: "Mode Auto",
+      none: "Ne rien faire",
+    };
+
+    let serverConfig = null;
+    let draftConfig = null;
+    let dirty = false;
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + (ok ? "ok" : "err");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.className = "toast"; }, 3200);
+    }
+
+    function setDirty(flag) {
+      dirty = flag;
+      document.getElementById("unsaved-banner").className = "unsaved-banner" + (flag ? " show" : "");
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function formatActionBadge(action, powerW) {
+      if (action === "charge") return `<span class="badge badge-charge">Charge ${powerW} W</span>`;
+      if (action === "discharge") return `<span class="badge badge-warn">Décharge ${powerW} W</span>`;
+      if (action === "idle") return `<span class="badge badge-muted">Veille 0 W</span>`;
+      if (action === "auto") return `<span class="badge badge-ok">Mode Auto</span>`;
+      return `<span class="badge badge-muted">${escapeHtml(action)}</span>`;
+    }
+
+    function renderLiveStatus(data) {
+      const { runtime, astrameter } = data;
+      const astraEl = document.getElementById("stat-astra");
+      const gridEl = document.getElementById("stat-grid");
+      if (astrameter.online) {
+        astraEl.innerHTML = `<span class="badge badge-ok">Connecté</span>`;
+        gridEl.textContent = astrameter.grid_total_w != null
+          ? `Réseau P1 : ${Math.round(astrameter.grid_total_w)} W`
+          : "Réseau P1 : —";
+      } else {
+        astraEl.innerHTML = `<span class="badge badge-err">Hors ligne</span>`;
+        gridEl.textContent = astrameter.error || "Injoignable";
+      }
+
+      const batEl = document.getElementById("stat-battery");
+      const batModeEl = document.getElementById("stat-battery-mode");
+      const consumers = astrameter.consumers || [];
+      if (consumers.length > 0) {
+        const c = consumers[0];
+        const statusBadge = c.expired
+          ? `<span class="badge badge-err">Expirée</span>`
+          : `<span class="badge badge-ok">${escapeHtml(c.device_type || c.consumer_id)}</span>`;
+        batEl.innerHTML = `${statusBadge} <span style="font-size:0.85rem;color:var(--muted);">${escapeHtml(c.last_ip || "")}</span>`;
+        const modeTxt = c.manual_enabled
+          ? `Manuel (${Math.round(c.manual_target_w)} W)`
+          : `Auto (${Math.round(c.last_instructed_power_w)} W)`;
+        batModeEl.textContent = `Mode : ${modeTxt} | Mesuré : ${Math.round(c.reported_power_w)} W`;
+      } else {
+        batEl.innerHTML = `<span class="badge badge-muted">Aucune détectée</span>`;
+        batModeEl.textContent = "En attente de la Venus 3...";
+      }
+
+      // Update target select options without losing selection
+      const sel = document.getElementById("cfg-target");
+      const currentTarget = draftConfig
+        ? `${draftConfig.target.device_id}|${draftConfig.target.consumer_id}`
+        : `${data.config.target.device_id}|${data.config.target.consumer_id}`;
+      const existingValues = new Set(["all|all"]);
+      let optsHtml = `<option value="all|all">Toutes les batteries</option>`;
+      for (const c of consumers) {
+        const val = `${c.device_id}|${c.consumer_id}`;
+        existingValues.add(val);
+        optsHtml += `<option value="${escapeHtml(val)}">${escapeHtml(c.device_type || "Batterie")} (${escapeHtml(c.consumer_id)} — ${escapeHtml(c.last_ip)})</option>`;
+      }
+      if (!existingValues.has(currentTarget)) {
+        optsHtml += `<option value="${escapeHtml(currentTarget)}">${escapeHtml(currentTarget)}</option>`;
+      }
+      sel.innerHTML = optsHtml;
+      sel.value = currentTarget;
+
+      const slotEl = document.getElementById("stat-slot");
+      const seasonEl = document.getElementById("stat-season");
+      if (runtime.active_slot) {
+        slotEl.innerHTML = `${formatActionBadge(runtime.active_slot.action, runtime.active_slot.power_w)}`;
+        seasonEl.textContent = `${runtime.active_slot.label} (${runtime.in_active_season ? "Saison active" : "Hors saison"})`;
+      } else {
+        slotEl.innerHTML = `<span class="badge badge-muted">Aucun</span>`;
+        seasonEl.textContent = runtime.in_active_season ? "Saison active" : "Hors saison";
+      }
+
+      const nextEl = document.getElementById("stat-next");
+      const clockEl = document.getElementById("stat-clock");
+      if (runtime.next_transition) {
+        nextEl.innerHTML = `<span>${escapeHtml(runtime.next_transition.display)}</span> ${formatActionBadge(runtime.next_transition.action, runtime.next_transition.power_w)}`;
+      } else {
+        nextEl.textContent = "Aucune";
+      }
+      clockEl.textContent = `Serveur : ${runtime.now_display} (${runtime.timezone})`;
+
+      // Render history
+      const histTbody = document.getElementById("history-tbody");
+      if (!runtime.history || runtime.history.length === 0) {
+        histTbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Aucun événement enregistré.</td></tr>`;
+      } else {
+        histTbody.innerHTML = runtime.history.map(h => `
+          <tr>
+            <td>${escapeHtml(h.display_time)}</td>
+            <td><span class="badge badge-muted">${escapeHtml(h.trigger)}</span></td>
+            <td>${formatActionBadge(h.action, h.power_w)}</td>
+            <td>${escapeHtml(h.label)}</td>
+            <td>${h.ok
+              ? `<span class="badge badge-ok">OK (${h.applied_count})</span>`
+              : `<span class="badge badge-err" title="${escapeHtml((h.errors || []).join("; "))}">Erreur</span>`
+            }</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function renderForm(cfg) {
+      document.getElementById("cfg-enabled").checked = Boolean(cfg.enabled);
+      document.getElementById("cfg-sync-startup").checked = Boolean(cfg.sync_on_startup);
+      document.getElementById("cfg-off-action").value = cfg.off_season_action.action;
+      document.getElementById("cfg-target").value = `${cfg.target.device_id}|${cfg.target.consumer_id}`;
+
+      const monthsWrap = document.getElementById("months-pills");
+      monthsWrap.innerHTML = MONTHS.map((name, i) => {
+        const m = i + 1;
+        const active = cfg.active_months.includes(m);
+        return `<button type="button" class="pill ${active ? "active" : ""}" onclick="toggleMonth(${m})">${name}</button>`;
+      }).join("");
+
+      const tbody = document.getElementById("rules-tbody");
+      if (!cfg.rules.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">Aucun créneau défini.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = cfg.rules.map((r, idx) => {
+        const needsPower = r.action === "charge" || r.action === "discharge";
+        const dayBtns = DAYS.map((dName, dIdx) => {
+          const active = r.days.includes(dIdx);
+          return `<button type="button" class="pill day-pill ${active ? "active" : ""}" onclick="toggleDay(${idx}, ${dIdx})">${dName}</button>`;
+        }).join("");
+        return `
+          <tr>
+            <td><input type="checkbox" ${r.enabled ? "checked" : ""} onchange="updateRule(${idx}, 'enabled', this.checked)" /></td>
+            <td><input type="time" value="${escapeHtml(r.time)}" onchange="updateRule(${idx}, 'time', this.value)" /></td>
+            <td><div class="pill-group">${dayBtns}</div></td>
+            <td>
+              <select onchange="updateRuleAction(${idx}, this.value)">
+                <option value="charge" ${r.action === "charge" ? "selected" : ""}>Charge forcée</option>
+                <option value="idle" ${r.action === "idle" ? "selected" : ""}>Veille (0 W)</option>
+                <option value="auto" ${r.action === "auto" ? "selected" : ""}>Mode Auto</option>
+                <option value="discharge" ${r.action === "discharge" ? "selected" : ""}>Décharge forcée</option>
+              </select>
+            </td>
+            <td>
+              <input class="power-input" type="number" min="0" max="10000" step="50"
+                value="${needsPower ? r.power_w : 0}"
+                ${needsPower ? "" : "disabled"}
+                onchange="updateRule(${idx}, 'power_w', Number(this.value))" />
+            </td>
+            <td><input class="label-input" type="text" maxlength="80" value="${escapeHtml(r.label)}" onchange="updateRule(${idx}, 'label', this.value)" /></td>
+            <td><button class="btn btn-sm btn-danger" type="button" onclick="deleteRule(${idx})">✕</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function toggleMonth(m) {
+      const idx = draftConfig.active_months.indexOf(m);
+      if (idx >= 0) draftConfig.active_months.splice(idx, 1);
+      else draftConfig.active_months.push(m);
+      draftConfig.active_months.sort((a, b) => a - b);
+      setDirty(true);
+      renderForm(draftConfig);
+    }
+
+    function setMonths(list) {
+      draftConfig.active_months = list.slice();
+      setDirty(true);
+      renderForm(draftConfig);
+    }
+
+    function toggleDay(ruleIdx, dayIdx) {
+      const days = draftConfig.rules[ruleIdx].days;
+      const pos = days.indexOf(dayIdx);
+      if (pos >= 0) {
+        if (days.length === 1) return showToast("Au moins un jour doit être sélectionné", false);
+        days.splice(pos, 1);
+      } else {
+        days.push(dayIdx);
+        days.sort((a, b) => a - b);
+      }
+      setDirty(true);
+      renderForm(draftConfig);
+    }
+
+    function updateRule(idx, field, val) {
+      draftConfig.rules[idx][field] = val;
+      setDirty(true);
+    }
+
+    function updateRuleAction(idx, action) {
+      draftConfig.rules[idx].action = action;
+      if (action === "auto" || action === "idle") {
+        draftConfig.rules[idx].power_w = 0;
+      } else if (!draftConfig.rules[idx].power_w) {
+        draftConfig.rules[idx].power_w = 800;
+      }
+      setDirty(true);
+      renderForm(draftConfig);
+    }
+
+    function deleteRule(idx) {
+      draftConfig.rules.splice(idx, 1);
+      setDirty(true);
+      renderForm(draftConfig);
+    }
+
+    document.getElementById("btn-add-rule").addEventListener("click", () => {
+      draftConfig.rules.push({
+        id: "rule-" + Date.now(),
+        enabled: true,
+        time: "00:00",
+        days: [0, 1, 2, 3, 4, 5, 6],
+        action: "charge",
+        power_w: 800,
+        label: "Nouveau créneau",
+      });
+      setDirty(true);
+      renderForm(draftConfig);
+    });
+
+    document.getElementById("btn-preset-wallonie").addEventListener("click", () => {
+      draftConfig.active_months = [11, 12, 1, 2, 3];
+      draftConfig.off_season_action = { action: "auto", power_w: 0 };
+      draftConfig.rules = [
+        { id: "hc-nuit", enabled: true, time: "00:00", days: [0,1,2,3,4,5,6], action: "charge", power_w: 800, label: "HC Nuit (recharge)" },
+        { id: "hp-matin", enabled: true, time: "07:00", days: [0,1,2,3,4,5,6], action: "auto", power_w: 0, label: "HP Matin (auto)" },
+        { id: "hc-jour", enabled: true, time: "11:00", days: [0,1,2,3,4,5,6], action: "charge", power_w: 800, label: "HC Journée (recharge)" },
+        { id: "hp-soir", enabled: true, time: "17:00", days: [0,1,2,3,4,5,6], action: "auto", power_w: 0, label: "HP Soir (auto)" },
+        { id: "hc-veille", enabled: true, time: "22:00", days: [0,1,2,3,4,5,6], action: "idle", power_w: 0, label: "HC Soirée (veille 0 W)" },
+      ];
+      setDirty(true);
+      renderForm(draftConfig);
+      showToast("Modèle Bihoraire Wallonie 2026 chargé (pensez à Enregistrer)");
+    });
+
+    document.getElementById("cfg-enabled").addEventListener("change", e => {
+      draftConfig.enabled = e.target.checked;
+      setDirty(true);
+    });
+    document.getElementById("cfg-sync-startup").addEventListener("change", e => {
+      draftConfig.sync_on_startup = e.target.checked;
+      setDirty(true);
+    });
+    document.getElementById("cfg-off-action").addEventListener("change", e => {
+      draftConfig.off_season_action = { action: e.target.value, power_w: 0 };
+      setDirty(true);
+    });
+    document.getElementById("cfg-target").addEventListener("change", e => {
+      const [did, cid] = e.target.value.split("|");
+      draftConfig.target = { device_id: did || "all", consumer_id: cid || "all" };
+      setDirty(true);
+    });
+
+    async function loadSnapshot(resetForm = false) {
+      try {
+        const res = await fetch("/api/schedule");
+        const data = await res.json();
+        serverConfig = structuredClone(data.config);
+        if (!draftConfig || resetForm) {
+          draftConfig = structuredClone(data.config);
+          renderForm(draftConfig);
+          setDirty(false);
+        }
+        renderLiveStatus(data);
+      } catch (err) {
+        showToast("Erreur de chargement : " + err.message, false);
+      }
+    }
+
+    async function saveConfig() {
+      try {
+        const res = await fetch("/api/schedule", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(draftConfig),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || "Erreur de validation");
+        serverConfig = structuredClone(body.config);
+        draftConfig = structuredClone(body.config);
+        renderForm(draftConfig);
+        setDirty(false);
+        showToast("Planning enregistré !");
+        await loadSnapshot(false);
+      } catch (err) {
+        showToast(err.message, false);
+      }
+    }
+
+    async function syncNow() {
+      if (dirty) {
+        await saveConfig();
+      }
+      try {
+        const res = await fetch("/api/schedule/sync", { method: "POST" });
+        const body = await res.json();
+        if (!res.ok || !body.ok) {
+          throw new Error((body.errors || [body.error || "Échec"]).join("; "));
+        }
+        showToast("Créneau actif appliqué à la batterie !");
+        await loadSnapshot(false);
+      } catch (err) {
+        showToast("Synchronisation : " + err.message, false);
+      }
+    }
+
+    async function quickOverride(action, powerW) {
+      try {
+        const res = await fetch("/api/schedule/override", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, power_w: powerW }),
+        });
+        const body = await res.json();
+        if (!res.ok || !body.ok) {
+          throw new Error((body.errors || [body.error || "Échec"]).join("; "));
+        }
+        showToast(`Action "${ACTION_LABELS[action]}" appliquée !`);
+        await loadSnapshot(false);
+      } catch (err) {
+        showToast("Forçage : " + err.message, false);
+      }
+    }
+
+    document.getElementById("btn-save").addEventListener("click", saveConfig);
+    document.getElementById("btn-save-banner").addEventListener("click", saveConfig);
+    document.getElementById("btn-discard").addEventListener("click", () => {
+      draftConfig = structuredClone(serverConfig);
+      renderForm(draftConfig);
+      setDirty(false);
+    });
+    document.getElementById("btn-sync").addEventListener("click", syncNow);
+
+    loadSnapshot(true);
+    setInterval(() => loadSnapshot(false), 10000);
+  </script>
+</body>
+</html>
