@@ -34,12 +34,14 @@ class SchedulerService:
         config_path: Path,
         client: AstraMeterClient,
         poll_interval_s: float = 15.0,
+        startup_delay_s: float = 5.0,
         tz_name: str | None = None,
         now_fn: Callable[[], datetime] | None = None,
     ) -> None:
         self.config_path = config_path
         self.client = client
         self.poll_interval_s = max(1.0, float(poll_interval_s))
+        self.startup_delay_s = max(0.0, float(startup_delay_s))
         self.tz_name = tz_name
         self._now_fn = now_fn
 
@@ -84,7 +86,30 @@ class SchedulerService:
             "ok": bool(result.get("ok", False)),
             "applied_count": int(result.get("applied_count", 0)),
             "errors": list(result.get("errors", [])),
+            "attempts": 1,
         }
+        if not entry["ok"] and self._history:
+            prev = self._history[0]
+            if (
+                not prev["ok"]
+                and prev["trigger"] == trigger
+                and prev["action"] == action
+                and prev["power_w"] == power_w
+                and prev["label"] == label
+                and prev["errors"] == entry["errors"]
+            ):
+                prev["timestamp"] = entry["timestamp"]
+                prev["display_time"] = entry["display_time"]
+                prev["attempts"] = int(prev.get("attempts", 1)) + 1
+                return prev
+        if (
+            entry["ok"]
+            and trigger == "startup_sync"
+            and self._history
+            and self._history[0]["trigger"] == "startup_sync"
+            and not self._history[0]["ok"]
+        ):
+            self._history.popleft()
         self._history.appendleft(entry)
         return entry
 
@@ -134,6 +159,7 @@ class SchedulerService:
             config = copy.deepcopy(self._config)
             startup_done = self._startup_done
             last_key = self._last_applied_key
+            last_error = self._last_error
 
         if not config.get("enabled", True):
             return None
@@ -161,7 +187,12 @@ class SchedulerService:
                 return None
             trigger = "schedule"
 
-        LOGGER.info(
+        log_fn = (
+            LOGGER.debug
+            if trigger == "startup_sync" and last_error is not None
+            else LOGGER.info
+        )
+        log_fn(
             "Transition [%s] -> %s (%s W) [%s]",
             trigger,
             slot.action,
@@ -318,10 +349,17 @@ class SchedulerService:
 
     def _run_loop(self) -> None:
         LOGGER.info(
-            "Scheduler started (interval %.1fs, file %s)",
+            "Scheduler started (interval %.1fs, startup_delay %.1fs, file %s)",
             self.poll_interval_s,
+            self.startup_delay_s,
             self.config_path,
         )
+        if self.startup_delay_s > 0:
+            LOGGER.info(
+                "Waiting %.1fs before initial startup sync...", self.startup_delay_s
+            )
+            if self._stop_event.wait(self.startup_delay_s):
+                return
         while not self._stop_event.is_set():
             try:
                 self.tick()

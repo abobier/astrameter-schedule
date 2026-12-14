@@ -13,6 +13,7 @@ from app.scheduler import SchedulerService
 from app.server import create_server
 
 DEFAULT_LISTEN_PORT = 52501
+DEFAULT_STARTUP_DELAY_S = 5.0
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -36,6 +37,9 @@ def main() -> int:
     listen_host = os.environ.get("LISTEN_HOST", "0.0.0.0")
     listen_port = int(os.environ.get("LISTEN_PORT", str(DEFAULT_LISTEN_PORT)))
     poll_interval_s = float(os.environ.get("POLL_INTERVAL_S", "15"))
+    startup_delay_s = max(
+        0.0, float(os.environ.get("STARTUP_DELAY_S", str(DEFAULT_STARTUP_DELAY_S)))
+    )
     proxy_enabled = _env_bool("PROXY_ENABLED", True)
     tz_name = os.environ.get("TZ", "Europe/Brussels")
 
@@ -44,6 +48,7 @@ def main() -> int:
         config_path=schedule_file,
         client=client,
         poll_interval_s=poll_interval_s,
+        startup_delay_s=startup_delay_s,
         tz_name=tz_name,
     )
     server = create_server(

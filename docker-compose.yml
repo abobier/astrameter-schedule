@@ -27,6 +27,7 @@ services:
       - SCHEDULE_FILE=/data/schedule.json
       - LISTEN_PORT=52501
       - POLL_INTERVAL_S=15
+      - STARTUP_DELAY_S=5
       - PROXY_ENABLED=true
     ports:
       - "52501:52501"

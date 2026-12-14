@@ -56,6 +56,7 @@ You can then access AstraMeter at `http://astrameter.example.lan` and the schedu
 | `LISTEN_HOST` | `0.0.0.0` | HTTP bind address |
 | `LISTEN_PORT` | `52501` | HTTP listen port |
 | `POLL_INTERVAL_S` | `15` | Scheduler evaluation interval in seconds |
+| `STARTUP_DELAY_S` | `5` | Seconds to wait before the initial startup sync |
 | `PROXY_ENABLED` | `true` | Enable transparent reverse proxy to AstraMeter |
 | `TZ` | `Europe/Brussels` | Timezone used to evaluate daily slots |
 

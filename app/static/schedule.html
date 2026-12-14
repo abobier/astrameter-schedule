@@ -865,18 +865,22 @@
       if (!runtime.history || runtime.history.length === 0) {
         histTbody.innerHTML = `<tr><td colspan="5" style="color: var(--text-dim);">No events recorded yet.</td></tr>`;
       } else {
-        histTbody.innerHTML = runtime.history.map(h => `
+        histTbody.innerHTML = runtime.history.map(h => {
+          const attempts = Number(h.attempts || 1);
+          const errText = (h.errors || []).join("; ");
+          const resultHtml = h.ok
+            ? chip("ok", "✓", `OK (${h.applied_count})`)
+            : `${chip("err", "✕", attempts > 1 ? `Error (×${attempts})` : "Error")}${errText ? `<div class="stat-sub" style="color: var(--err-fg); margin-top: 3px;">${escapeHtml(errText)}</div>` : ""}`;
+          return `
           <tr>
             <td>${escapeHtml(h.display_time)}</td>
             <td>${chip("", "•", h.trigger)}</td>
             <td>${formatActionChip(h.action, h.power_w)}</td>
             <td>${escapeHtml(h.label)}</td>
-            <td>${h.ok
-              ? chip("ok", "✓", `OK (${h.applied_count})`)
-              : `<span title="${escapeHtml((h.errors || []).join("; "))}">${chip("err", "✕", "Error")}</span>`
-            }</td>
+            <td>${resultHtml}</td>
           </tr>
-        `).join("");
+        `;
+        }).join("");
       }
     }
 

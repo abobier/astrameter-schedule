@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 from app.client import AstraMeterClient
 from app.entrypoint import parse_id
-from app.main import DEFAULT_LISTEN_PORT
+from app.main import DEFAULT_LISTEN_PORT, DEFAULT_STARTUP_DELAY_S
 from app.models import (
     DEFAULT_CONFIG,
     compute_next_transition,
@@ -406,7 +406,7 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
                 err.close()
 
     def test_transition_only_and_startup_retry(self) -> None:
-        # Initially no consumer online: startup sync should fail and NOT lock _startup_done
+        # Initially no consumer online: consecutive startup sync failures are deduplicated
         with self.mock_state.lock:
             self.mock_state.with_consumer = False
         first = self.scheduler.tick()
@@ -415,7 +415,18 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertFalse(first["result"]["ok"])
         self.assertFalse(self.scheduler._startup_done)
 
-        # Battery connects: next tick retries startup sync and succeeds (22:30 -> idle 0W)
+        second_fail = self.scheduler.tick()
+        self.assertIsNotNone(second_fail)
+        assert second_fail is not None
+        self.assertFalse(second_fail["result"]["ok"])
+        self.assertFalse(self.scheduler._startup_done)
+
+        snap_err = self.scheduler.get_snapshot()
+        self.assertEqual(len(snap_err["runtime"]["history"]), 1)
+        self.assertEqual(snap_err["runtime"]["history"][0]["attempts"], 2)
+        self.assertFalse(snap_err["runtime"]["history"][0]["ok"])
+
+        # Battery connects: next tick retries startup sync, succeeds, and replaces transient error
         with self.mock_state.lock:
             self.mock_state.with_consumer = True
         second = self.scheduler.tick()
@@ -425,6 +436,12 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertTrue(self.scheduler._startup_done)
         self.assertFalse(self.mock_state.auto_target)
         self.assertEqual(self.mock_state.manual_target_w, 0.0)
+
+        snap_ok = self.scheduler.get_snapshot()
+        self.assertEqual(len(snap_ok["runtime"]["history"]), 1)
+        self.assertTrue(snap_ok["runtime"]["history"][0]["ok"])
+        self.assertEqual(snap_ok["runtime"]["history"][0]["trigger"], "startup_sync")
+        self.assertEqual(snap_ok["runtime"]["history"][0]["attempts"], 1)
 
         # Repeated tick in same slot does NOT re-trigger (preserves manual edits)
         calls_before = len(self.mock_state.calls)
@@ -472,6 +489,8 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertIn('<option value="800"', schedule_html)
         self.assertIn('<option value="2500"', schedule_html)
         self.assertIn("Winter Dual-Tariff Example Preset", schedule_html)
+        self.assertIn("Error (×", schedule_html)
+        self.assertIn("stat-sub", schedule_html)
         self.assertNotIn("Wallonia", schedule_html)
 
         # 2) Proxied AstraMeter root injects native Schedule tab into nav.tabs
@@ -562,9 +581,31 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertEqual(self.mock_state.manual_target_w, 0.0)
 
 
+    def test_startup_delay_honors_early_stop(self) -> None:
+        delayed = SchedulerService(
+            config_path=self.cfg_path,
+            client=self.client,
+            poll_interval_s=60.0,
+            startup_delay_s=30.0,
+            tz_name="Europe/Brussels",
+            now_fn=lambda: self.current_now,
+        )
+        delayed.start()
+        self.assertIsNotNone(delayed._thread)
+        assert delayed._thread is not None
+        self.assertTrue(delayed._thread.is_alive())
+        delayed.stop()
+        self.assertIsNone(delayed._thread)
+        self.assertFalse(delayed._startup_done)
+        self.assertEqual(len(delayed.get_snapshot()["runtime"]["history"]), 0)
+
+
 class EntrypointAndDefaultsTests(unittest.TestCase):
     def test_default_listen_port_is_52501(self) -> None:
         self.assertEqual(DEFAULT_LISTEN_PORT, 52501)
+
+    def test_default_startup_delay_is_5s(self) -> None:
+        self.assertEqual(DEFAULT_STARTUP_DELAY_S, 5.0)
 
     def test_parse_id_valid_defaults_and_invalid(self) -> None:
         key = "ASTRAMETER_TEST_UID"
