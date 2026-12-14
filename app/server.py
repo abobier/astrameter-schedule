@@ -32,6 +32,12 @@ HOP_BY_HOP_HEADERS = frozenset(
 )
 
 TAB_INJECTION_SCRIPT = (
+    '<style data-astrameter-schedule-style="1">'
+    "@media (max-width:640px){"
+    "nav.tabs{flex-wrap:wrap;overflow-x:visible;padding:0 6px;}"
+    "nav.tabs .tab{padding:8px 10px;font-size:0.82rem;}"
+    "}"
+    "</style>"
     '<script data-astrameter-schedule-nav="1">'
     "(function(){"
     "function ensureTab(){"

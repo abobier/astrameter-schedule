@@ -491,6 +491,11 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertIn("Winter Dual-Tariff Example Preset", schedule_html)
         self.assertIn("Error (×", schedule_html)
         self.assertIn("stat-sub", schedule_html)
+        self.assertIn("grid-template-columns: minmax(0, 1fr)", schedule_html)
+        self.assertIn("@media (max-width: 768px)", schedule_html)
+        self.assertIn("@media (max-width: 640px)", schedule_html)
+        self.assertIn("rules-table", schedule_html)
+        self.assertIn("history-table", schedule_html)
         self.assertNotIn("Wallonia", schedule_html)
 
         # 2) Proxied AstraMeter root injects native Schedule tab into nav.tabs
@@ -499,6 +504,8 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         html = raw.decode("utf-8")
         self.assertIn("<h1>AstraMeter</h1>", html)
         self.assertIn("data-astrameter-schedule-nav", html)
+        self.assertIn("data-astrameter-schedule-style", html)
+        self.assertIn("flex-wrap:wrap", html)
         self.assertIn("data-astrameter-schedule-tab", html)
         self.assertIn("nav.tabs", html)
         self.assertIn("/schedule", html)

@@ -111,6 +111,7 @@
       font-size: 87.5%;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
 
     #app {
@@ -126,7 +127,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 16px;
+      padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
       background: var(--card);
       border-bottom: 1px solid var(--divider);
     }
@@ -162,7 +163,7 @@
     .tabs {
       display: flex;
       gap: 2px;
-      padding: 0 10px;
+      padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
       background: var(--card);
       border-bottom: 1px solid var(--divider);
       overflow-x: auto;
@@ -199,10 +200,11 @@
     }
 
     main {
-      padding: 16px;
+      padding: 16px max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       max-width: 1100px;
       margin: 0 auto;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
 
@@ -214,6 +216,7 @@
       box-shadow: var(--shadow);
       border: 1px solid var(--divider);
       padding: 14px 16px;
+      min-width: 0;
     }
 
     .card-head {
@@ -382,6 +385,15 @@
       font-size: 0.8rem;
     }
 
+    .field-grow {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .mobile-only-label {
+      display: none;
+    }
+
     .field > .name {
       color: var(--text-dim);
       font-weight: 500;
@@ -542,6 +554,312 @@
       border-color: var(--err);
       color: var(--err-fg);
     }
+
+    /* ── responsive mobile layout ────────────────────────────────────── */
+
+    @media (max-width: 768px) {
+      input[type="text"],
+      input[type="number"],
+      input[type="time"],
+      select {
+        font-size: 16px;
+        min-height: 38px;
+      }
+
+      .power-input,
+      .label-input {
+        width: 100%;
+      }
+
+      .mobile-only-label {
+        display: inline;
+        font-size: 0.78rem;
+        color: var(--text-dim);
+        font-weight: 500;
+      }
+
+      .rules-table thead,
+      .history-table thead {
+        display: none;
+      }
+
+      .rules-table,
+      .rules-table tbody,
+      .history-table,
+      .history-table tbody {
+        display: block;
+        width: 100%;
+      }
+
+      .rules-table tr:not(.empty-row) {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 8px;
+        align-items: center;
+        padding: 12px;
+        margin-bottom: 10px;
+        border: 1px solid var(--divider);
+        border-radius: 10px;
+        background: var(--bg);
+      }
+
+      .rules-table tr:last-child,
+      .history-table tr:last-child {
+        margin-bottom: 0;
+      }
+
+      .rules-table tr.empty-row,
+      .history-table tr.empty-row {
+        display: block;
+      }
+
+      .rules-table td {
+        border-bottom: 0;
+        padding: 0;
+        min-width: 0;
+      }
+
+      .rules-table td.col-enabled {
+        grid-column: 1 / 5;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .rules-table td.col-enabled input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--ha-primary);
+      }
+
+      .rules-table td.col-time {
+        grid-column: 5 / 10;
+      }
+
+      .rules-table td.col-time input[type="time"] {
+        width: 100%;
+      }
+
+      .rules-table td.col-delete {
+        grid-column: 10 / 13;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .rules-table td.col-delete .btn {
+        min-width: 38px;
+        min-height: 38px;
+        justify-content: center;
+      }
+
+      .rules-table td.col-action {
+        grid-column: 1 / 8;
+      }
+
+      .rules-table td.col-action select {
+        width: 100%;
+      }
+
+      .rules-table td.col-power {
+        grid-column: 8 / 13;
+      }
+
+      .rules-table td.col-power .power-input {
+        width: 100%;
+      }
+
+      .rules-table td.col-days {
+        grid-column: 1 / -1;
+      }
+
+      .rules-table td.col-days .pill-group {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+      }
+
+      .rules-table td.col-days .day-pill {
+        min-height: 36px;
+        padding: 4px 0;
+        text-align: center;
+      }
+
+      .rules-table td.col-label {
+        grid-column: 1 / -1;
+      }
+
+      .history-table tr:not(.empty-row) {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 8px;
+        align-items: center;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        border: 1px solid var(--divider);
+        border-radius: 10px;
+        background: var(--bg);
+      }
+
+      .history-table td {
+        border-bottom: 0;
+        padding: 0;
+        min-width: 0;
+      }
+
+      .history-table td.hist-time {
+        grid-column: 1;
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--text-dim);
+      }
+
+      .history-table td.hist-trigger {
+        grid-column: 2;
+        justify-self: end;
+      }
+
+      .history-table td.hist-action {
+        grid-column: 1;
+      }
+
+      .history-table td.hist-label {
+        grid-column: 2;
+        justify-self: end;
+        text-align: right;
+        color: var(--text-dim);
+        font-size: 0.78rem;
+      }
+
+      .history-table td.hist-result {
+        grid-column: 1 / -1;
+        padding-top: 6px;
+        border-top: 1px solid var(--divider);
+        word-break: break-word;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .bar {
+        padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+        gap: 8px;
+      }
+
+      .bar .btn {
+        min-height: 34px;
+      }
+
+      .tabs {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        padding: 0 6px;
+      }
+
+      .tab {
+        padding: 8px 10px;
+        font-size: 0.82rem;
+      }
+
+      main {
+        padding: 10px max(10px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+        gap: 10px;
+      }
+
+      .card {
+        padding: 12px;
+      }
+
+      .status-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .status-grid .card {
+        padding: 10px 12px;
+      }
+
+      .stat-figure {
+        font-size: 0.96rem;
+      }
+
+      .card-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+
+      .quick-actions .btn {
+        min-height: 40px;
+        justify-content: center;
+      }
+
+      #btn-save {
+        grid-column: 1 / -1;
+      }
+
+      .season-actions,
+      .slots-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .season-actions .btn,
+      .slots-actions .btn {
+        flex: 1 1 auto;
+        min-height: 38px;
+        justify-content: center;
+      }
+
+      .field,
+      .field-grow {
+        width: 100%;
+        flex: 1 1 100%;
+      }
+
+      .field select {
+        width: 100%;
+      }
+
+      .month-pills {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .month-pills .pill {
+        min-height: 36px;
+        text-align: center;
+        padding: 6px 4px;
+      }
+
+      .unsaved-banner.show {
+        position: sticky;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        z-index: 20;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      }
+
+      .toast {
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -602,7 +920,7 @@
       <section class="card">
         <div class="card-head">
           <h2>Quick actions &amp; Activation</h2>
-          <div class="row" style="gap: 8px;">
+          <div class="row quick-actions" style="gap: 8px;">
             <button class="btn sm" type="button" onclick="quickOverride('charge', 800)">⚡ Charge 800 W</button>
             <button class="btn sm" type="button" onclick="quickOverride('charge', 2500)">⚡ Charge 2500 W</button>
             <button class="btn sm" type="button" onclick="quickOverride('idle', 0)">⏸ Idle 0 W</button>
@@ -620,7 +938,7 @@
             <input type="checkbox" id="cfg-sync-startup" />
             <span>Automatically sync on startup</span>
           </label>
-          <div class="field" style="min-width: 240px;">
+          <div class="field field-grow">
             <span class="name">Target battery</span>
             <select id="cfg-target">
               <option value="all|all">All batteries</option>
@@ -632,17 +950,17 @@
       <section class="card">
         <div class="card-head">
           <h2>Active season &amp; Off-season</h2>
-          <div class="row" style="gap: 8px;">
+          <div class="row season-actions" style="gap: 8px;">
             <button class="btn sm" type="button" onclick="setMonths([11,12,1,2,3])">Winter (Nov–Mar)</button>
             <button class="btn sm" type="button" onclick="setMonths([1,2,3,4,5,6,7,8,9,10,11,12])">All year</button>
           </div>
         </div>
         <div class="field" style="margin-bottom: 12px;">
           <span class="name">Months when this schedule is active</span>
-          <div class="pill-group" id="months-pills"></div>
+          <div class="pill-group month-pills" id="months-pills"></div>
         </div>
         <div class="row">
-          <div class="field" style="min-width: 260px;">
+          <div class="field field-grow">
             <span class="name">Off-season behavior</span>
             <select id="cfg-off-action">
               <option value="auto">Auto mode (self-consumption)</option>
@@ -656,13 +974,13 @@
       <section class="card">
         <div class="card-head">
           <h2>Time slots</h2>
-          <div class="row" style="gap: 8px;">
+          <div class="row slots-actions" style="gap: 8px;">
             <button class="btn sm" type="button" id="btn-preset-winter-dual-tariff">Winter Dual-Tariff Example Preset</button>
             <button class="btn sm primary" type="button" id="btn-add-rule">+ Add slot</button>
           </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="rules-table">
             <thead>
               <tr>
                 <th>Enabled</th>
@@ -684,7 +1002,7 @@
           <h2>Recent history</h2>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="history-table">
             <thead>
               <tr>
                 <th>Date / Time</th>
@@ -695,7 +1013,7 @@
               </tr>
             </thead>
             <tbody id="history-tbody">
-              <tr><td colspan="5" style="color: var(--text-dim);">No events recorded yet.</td></tr>
+              <tr class="empty-row"><td colspan="5" style="color: var(--text-dim);">No events recorded yet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -863,7 +1181,7 @@
 
       const histTbody = document.getElementById("history-tbody");
       if (!runtime.history || runtime.history.length === 0) {
-        histTbody.innerHTML = `<tr><td colspan="5" style="color: var(--text-dim);">No events recorded yet.</td></tr>`;
+        histTbody.innerHTML = `<tr class="empty-row"><td colspan="5" style="color: var(--text-dim);">No events recorded yet.</td></tr>`;
       } else {
         histTbody.innerHTML = runtime.history.map(h => {
           const attempts = Number(h.attempts || 1);
@@ -873,11 +1191,11 @@
             : `${chip("err", "✕", attempts > 1 ? `Error (×${attempts})` : "Error")}${errText ? `<div class="stat-sub" style="color: var(--err-fg); margin-top: 3px;">${escapeHtml(errText)}</div>` : ""}`;
           return `
           <tr>
-            <td>${escapeHtml(h.display_time)}</td>
-            <td>${chip("", "•", h.trigger)}</td>
-            <td>${formatActionChip(h.action, h.power_w)}</td>
-            <td>${escapeHtml(h.label)}</td>
-            <td>${resultHtml}</td>
+            <td class="hist-time">${escapeHtml(h.display_time)}</td>
+            <td class="hist-trigger">${chip("", "•", h.trigger)}</td>
+            <td class="hist-action">${formatActionChip(h.action, h.power_w)}</td>
+            <td class="hist-label">${escapeHtml(h.label)}</td>
+            <td class="hist-result">${resultHtml}</td>
           </tr>
         `;
         }).join("");
@@ -899,7 +1217,7 @@
 
       const tbody = document.getElementById("rules-tbody");
       if (!cfg.rules.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="color: var(--text-dim);">No slots configured.</td></tr>`;
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="7" style="color: var(--text-dim);">No slots configured.</td></tr>`;
         return;
       }
       tbody.innerHTML = cfg.rules.map((r, idx) => {
@@ -921,10 +1239,10 @@
         }
         return `
           <tr>
-            <td><input type="checkbox" ${r.enabled ? "checked" : ""} onchange="updateRule(${idx}, 'enabled', this.checked)" /></td>
-            <td><input type="time" value="${escapeHtml(r.time)}" onchange="updateRule(${idx}, 'time', this.value)" /></td>
-            <td><div class="pill-group">${dayBtns}</div></td>
-            <td>
+            <td class="col-enabled"><input type="checkbox" ${r.enabled ? "checked" : ""} onchange="updateRule(${idx}, 'enabled', this.checked)" /><span class="mobile-only-label">Active</span></td>
+            <td class="col-time"><input type="time" value="${escapeHtml(r.time)}" onchange="updateRule(${idx}, 'time', this.value)" /></td>
+            <td class="col-days"><div class="pill-group">${dayBtns}</div></td>
+            <td class="col-action">
               <select onchange="updateRuleAction(${idx}, this.value)">
                 <option value="charge" ${r.action === "charge" ? "selected" : ""}>Forced charge</option>
                 <option value="idle" ${r.action === "idle" ? "selected" : ""}>Idle (0 W)</option>
@@ -932,9 +1250,9 @@
                 <option value="discharge" ${r.action === "discharge" ? "selected" : ""}>Forced discharge</option>
               </select>
             </td>
-            <td>${powerControlHtml}</td>
-            <td><input class="label-input" type="text" maxlength="80" value="${escapeHtml(r.label)}" onchange="updateRule(${idx}, 'label', this.value)" /></td>
-            <td><button class="btn sm danger" type="button" onclick="deleteRule(${idx})">✕</button></td>
+            <td class="col-power">${powerControlHtml}</td>
+            <td class="col-label"><input class="label-input" type="text" maxlength="80" placeholder="Slot label" value="${escapeHtml(r.label)}" onchange="updateRule(${idx}, 'label', this.value)" /></td>
+            <td class="col-delete"><button class="btn sm danger" type="button" onclick="deleteRule(${idx})">✕</button></td>
           </tr>
         `;
       }).join("");
