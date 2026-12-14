@@ -211,10 +211,46 @@ class ModelsTests(unittest.TestCase):
                 **DEFAULT_CONFIG,
                 "off_season_action": {"action": "charge", "power_w": 500},
             },
+            {
+                **DEFAULT_CONFIG,
+                "rules": [
+                    {
+                        "id": "x",
+                        "enabled": True,
+                        "time": "00:00",
+                        "days": [0],
+                        "action": "discharge",
+                        "power_w": 1200,
+                    }
+                ],
+            },
+            {
+                **DEFAULT_CONFIG,
+                "off_season_action": {"action": "discharge", "power_w": 500},
+            },
         ]
         for case in bad_cases:
             with self.assertRaises(ValueError):
                 validate_config(case)
+
+        # Valid 800/2500 W discharge rules pass validation
+        for valid_w in (800, 2500):
+            valid_cfg = validate_config(
+                {
+                    **DEFAULT_CONFIG,
+                    "rules": [
+                        {
+                            "id": "d",
+                            "enabled": True,
+                            "time": "18:00",
+                            "days": [0],
+                            "action": "discharge",
+                            "power_w": valid_w,
+                        }
+                    ],
+                }
+            )
+            self.assertEqual(valid_cfg["rules"][0]["power_w"], valid_w)
 
     def test_bihoraire_wallonie_2026_slots_and_seasons(self) -> None:
         cfg = copy.deepcopy(DEFAULT_CONFIG)
@@ -471,19 +507,32 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         bad_power_code, _, _ = self._req("/api/schedule", method="PUT", body=bad_power_cfg)
         self.assertEqual(bad_power_code, 400)
 
+        bad_discharge_cfg = copy.deepcopy(snap["config"])
+        bad_discharge_cfg["rules"][0]["action"] = "discharge"
+        bad_discharge_cfg["rules"][0]["power_w"] = 1000
+        bad_discharge_code, _, _ = self._req("/api/schedule", method="PUT", body=bad_discharge_cfg)
+        self.assertEqual(bad_discharge_code, 400)
+
         new_cfg = copy.deepcopy(snap["config"])
         new_cfg["rules"][0]["power_w"] = 2500
         code, _, raw = self._req("/api/schedule", method="PUT", body=new_cfg)
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(raw.decode("utf-8"))["config"]["rules"][0]["power_w"], 2500)
 
-        # 6) POST /api/schedule/override rejects non-800/2500 charge and applies valid ones
+        # 6) POST /api/schedule/override rejects non-800/2500 charge & discharge and applies valid ones
         bad_ovr_code, _, _ = self._req(
             "/api/schedule/override",
             method="POST",
             body={"action": "charge", "power_w": 950},
         )
         self.assertEqual(bad_ovr_code, 400)
+
+        bad_dis_ovr_code, _, _ = self._req(
+            "/api/schedule/override",
+            method="POST",
+            body={"action": "discharge", "power_w": 950},
+        )
+        self.assertEqual(bad_dis_ovr_code, 400)
 
         code, _, raw = self._req(
             "/api/schedule/override",
@@ -493,6 +542,16 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertFalse(self.mock_state.auto_target)
         self.assertEqual(self.mock_state.manual_target_w, -2500.0)
+
+        for dis_w in (800, 2500):
+            code, _, raw = self._req(
+                "/api/schedule/override",
+                method="POST",
+                body={"action": "discharge", "power_w": dis_w},
+            )
+            self.assertEqual(code, 200)
+            self.assertFalse(self.mock_state.auto_target)
+            self.assertEqual(self.mock_state.manual_target_w, float(dis_w))
 
         # 7) POST /api/schedule/sync re-applies current slot (22:30 -> idle 0 W)
         code, _, raw = self._req("/api/schedule/sync", method="POST", body={})

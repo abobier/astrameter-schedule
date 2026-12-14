@@ -16,7 +16,8 @@ TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
 VALID_ACTIONS = frozenset({"charge", "discharge", "idle", "auto"})
 VALID_OFF_SEASON_ACTIONS = frozenset({"auto", "idle", "charge", "discharge", "none"})
-ALLOWED_CHARGE_POWERS = (800, 2500)
+ALLOWED_FORCED_POWERS = (800, 2500)
+ALLOWED_CHARGE_POWERS = ALLOWED_FORCED_POWERS
 MAX_POWER_W = 10000.0
 MAX_RULES = 100
 
@@ -119,10 +120,10 @@ def _require_power(value: Any, field: str) -> int:
     return int(round(num))
 
 
-def _require_charge_power(value: Any, field: str) -> int:
+def _require_forced_power(value: Any, field: str, action: str) -> int:
     power = _require_power(value, field)
-    if power not in ALLOWED_CHARGE_POWERS:
-        raise ValueError(f"{field} must be 800 or 2500 W for forced charge")
+    if power not in ALLOWED_FORCED_POWERS:
+        raise ValueError(f"{field} must be 800 or 2500 W for forced {action}")
     return power
 
 
@@ -152,9 +153,9 @@ def validate_config(data: Any) -> dict[str, Any]:
         raise ValueError(
             f"off_season_action.action must be one of {sorted(VALID_OFF_SEASON_ACTIONS)}"
         )
-    if off_action == "charge":
-        off_power = _require_charge_power(
-            raw_off.get("power_w", 800), "off_season_action.power_w"
+    if off_action in ("charge", "discharge"):
+        off_power = _require_forced_power(
+            raw_off.get("power_w", 800), "off_season_action.power_w", off_action
         )
     else:
         off_power = _require_power(
@@ -207,9 +208,9 @@ def validate_config(data: Any) -> dict[str, Any]:
                 f"rules[{idx}].action must be one of {sorted(VALID_ACTIONS)}"
             )
 
-        if action == "charge":
-            power_w = _require_charge_power(
-                item.get("power_w", 800), f"rules[{idx}].power_w"
+        if action in ("charge", "discharge"):
+            power_w = _require_forced_power(
+                item.get("power_w", 800), f"rules[{idx}].power_w", action
             )
         else:
             power_w = _require_power(item.get("power_w", 0), f"rules[{idx}].power_w")

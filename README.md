@@ -10,7 +10,7 @@ Companion overlay for **[tomquist/AstraMeter](https://github.com/tomquist/AstraM
   - `/schedule` → scheduler web UI styled with AstraMeter's native light/dark theme;
   - `/api/schedule*` → scheduler JSON API.
 - **Transition-only execution**: the scheduler only sends control commands on slot transitions (or on startup when `sync_on_startup` is enabled). Manual overrides from the dashboard remain active until the next scheduled transition.
-- **Forced charge presets**: forced charge power is restricted to **`800 W`** or **`2500 W`**.
+- **Forced power presets**: both forced charge and forced discharge power are restricted to **`800 W`** or **`2500 W`**.
 - **Built-in default profile (Wallonia 2026 Dual-Tariff — Winter)**:
   - Active months: **November through March** (`11, 12, 1, 2, 3`)
   - Off-season (April through October): automatically switches to **Auto mode**

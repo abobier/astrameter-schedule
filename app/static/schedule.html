@@ -904,19 +904,13 @@
           return `<button type="button" class="pill day-pill ${active ? "active" : ""}" onclick="toggleDay(${idx}, ${dIdx})">${dName}</button>`;
         }).join("");
         let powerControlHtml = "";
-        if (r.action === "charge") {
-          const chargePower = r.power_w === 2500 ? 2500 : 800;
+        if (r.action === "charge" || r.action === "discharge") {
+          const forcedPower = r.power_w === 2500 ? 2500 : 800;
           powerControlHtml = `
             <select class="power-input" onchange="updateRule(${idx}, 'power_w', Number(this.value))">
-              <option value="800" ${chargePower === 800 ? "selected" : ""}>800 W</option>
-              <option value="2500" ${chargePower === 2500 ? "selected" : ""}>2500 W</option>
+              <option value="800" ${forcedPower === 800 ? "selected" : ""}>800 W</option>
+              <option value="2500" ${forcedPower === 2500 ? "selected" : ""}>2500 W</option>
             </select>
-          `;
-        } else if (r.action === "discharge") {
-          powerControlHtml = `
-            <input class="power-input" type="number" min="0" max="10000" step="50"
-              value="${r.power_w}"
-              onchange="updateRule(${idx}, 'power_w', Number(this.value))" />
           `;
         } else {
           powerControlHtml = `<input class="power-input" type="number" value="0" disabled />`;
@@ -980,7 +974,7 @@
       draftConfig.rules[idx].action = action;
       if (action === "auto" || action === "idle") {
         draftConfig.rules[idx].power_w = 0;
-      } else if (action === "charge") {
+      } else if (action === "charge" || action === "discharge") {
         draftConfig.rules[idx].power_w = draftConfig.rules[idx].power_w === 2500 ? 2500 : 800;
       } else if (!draftConfig.rules[idx].power_w) {
         draftConfig.rules[idx].power_w = 800;
