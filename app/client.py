@@ -116,7 +116,7 @@ class AstraMeterClient:
                 "ok": False,
                 "applied_count": 0,
                 "targets": [],
-                "errors": ["Aucune batterie détectée dans AstraMeter pour cette cible"],
+                "errors": ["No battery detected in AstraMeter for this target"],
             }
 
         targets_applied: list[dict[str, str]] = []
@@ -142,7 +142,7 @@ class AstraMeterClient:
                         did, cid, "manual_target", abs(float(power_w))
                     )
                 else:
-                    raise ValueError(f"Action inconnue: {action}")
+                    raise ValueError(f"Unknown action: {action}")
                 targets_applied.append({"device_id": did, "consumer_id": cid})
             except Exception as exc:
                 errors.append(f"{did}/{cid}: {exc}")

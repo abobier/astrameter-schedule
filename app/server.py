@@ -44,7 +44,7 @@ TAB_INJECTION_SCRIPT = (
     'a.style.textDecoration="none";'
     'a.style.display="inline-flex";'
     'a.style.alignItems="center";'
-    'a.textContent="Planning";'
+    'a.textContent="Schedule";'
     "nav.appendChild(a);"
     "}"
     'if(document.readyState==="loading"){'
@@ -59,7 +59,7 @@ TAB_INJECTION_SCRIPT = (
 
 
 def inject_schedule_link(html_bytes: bytes) -> bytes:
-    """Inject a native Planning tab script before </body> on AstraMeter's dashboard."""
+    """Inject a native Schedule tab script before </body> on AstraMeter's dashboard."""
     text = html_bytes.decode("utf-8", errors="replace")
     if "data-astrameter-schedule-nav" in text:
         return html_bytes
@@ -109,7 +109,7 @@ class ScheduleRequestHandler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length)
         data = json.loads(raw.decode("utf-8"))
         if not isinstance(data, dict):
-            raise ValueError("Le corps JSON doit être un objet")
+            raise ValueError("JSON body must be an object")
         return data
 
     def _serve_schedule_page(self) -> None:
@@ -124,7 +124,7 @@ class ScheduleRequestHandler(BaseHTTPRequestHandler):
 
     def _proxy_request(self) -> None:
         if not self.proxy_enabled:
-            self._send_json(404, {"error": "Proxy désactivé"})
+            self._send_json(404, {"error": "Proxy disabled"})
             return
 
         parsed = urlsplit(self.upstream_url)
@@ -160,7 +160,7 @@ class ScheduleRequestHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             self._send_json(
                 502,
-                {"error": f"AstraMeter upstream injoignable ({self.upstream_url}): {exc}"},
+                {"error": f"Upstream AstraMeter unreachable ({self.upstream_url}): {exc}"},
             )
             return
         finally:

@@ -61,7 +61,7 @@ class SchedulerService:
             try:
                 return datetime.now(ZoneInfo(self.tz_name))
             except Exception:
-                LOGGER.warning("Fuseau horaire invalide %r, repli système", self.tz_name)
+                LOGGER.warning("Invalid timezone %r, falling back to system timezone", self.tz_name)
         return datetime.now().astimezone()
 
     def _record_history(
@@ -116,7 +116,7 @@ class SchedulerService:
                 if slot_key is not None:
                     self._last_applied_key = slot_key
             else:
-                self._last_error = "; ".join(result.get("errors", [])) or "Erreur inconnue"
+                self._last_error = "; ".join(result.get("errors", [])) or "Unknown error"
             entry = self._record_history(
                 trigger=trigger,
                 action=action,
@@ -150,7 +150,7 @@ class SchedulerService:
                     self._last_applied_key = slot.slot_key
                     self._startup_done = True
                 LOGGER.info(
-                    "Démarrage sans synchronisation forcée : créneau actif %s (%s)",
+                    "Startup without forced sync: active slot %s (%s)",
                     slot.slot_key,
                     slot.action,
                 )
@@ -203,7 +203,7 @@ class SchedulerService:
         if slot is None:
             return {
                 "ok": False,
-                "errors": ["Aucun créneau actif à synchroniser pour cette période"],
+                "errors": ["No active slot to sync for this period"],
             }
         outcome = self._apply_and_log(
             target=config["target"],
@@ -223,17 +223,17 @@ class SchedulerService:
         """Apply an immediate manual override without overwriting last_applied_key."""
         norm_action = str(action).strip().lower()
         if norm_action not in VALID_ACTIONS:
-            raise ValueError(f"Action invalide: {action}")
+            raise ValueError(f"Invalid action: {action}")
         if isinstance(power_w, bool) or not isinstance(power_w, (int, float)):
-            raise ValueError("power_w doit être un nombre")
+            raise ValueError("power_w must be a number")
         power_int = int(round(float(power_w)))
         if power_int < 0 or power_int > 10000:
-            raise ValueError("power_w doit être compris entre 0 et 10000")
+            raise ValueError("power_w must be between 0 and 10000")
         if norm_action in ("auto", "idle"):
             power_int = 0
         elif norm_action == "charge" and power_int not in ALLOWED_CHARGE_POWERS:
             raise ValueError(
-                "En charge forcée, la puissance doit être 800 W ou 2500 W"
+                "For forced charge, power must be 800 W or 2500 W"
             )
 
         when = self.now()
@@ -244,7 +244,7 @@ class SchedulerService:
             target=target,
             action=norm_action,
             power_w=power_int,
-            label=f"Forçage manuel ({norm_action})",
+            label=f"Manual override ({norm_action})",
             trigger="manual_override",
             when=when,
             slot_key=None,
@@ -315,7 +315,7 @@ class SchedulerService:
 
     def _run_loop(self) -> None:
         LOGGER.info(
-            "Scheduler démarré (intervalle %.1fs, fichier %s)",
+            "Scheduler started (interval %.1fs, file %s)",
             self.poll_interval_s,
             self.config_path,
         )
@@ -323,7 +323,7 @@ class SchedulerService:
             try:
                 self.tick()
             except Exception as exc:
-                LOGGER.exception("Erreur dans la boucle du scheduler: %s", exc)
+                LOGGER.exception("Error in scheduler loop: %s", exc)
             self._stop_event.wait(self.poll_interval_s)
 
     def start(self) -> None:

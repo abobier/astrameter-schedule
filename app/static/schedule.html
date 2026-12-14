@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <title>Planning · AstraMeter</title>
+  <title>Schedule · AstraMeter</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2303a9f4'/%3E%3Cpath d='M18 4 10 18h5l-1 10 8-14h-5z' fill='%23fff'/%3E%3C/svg%3E" />
   <script>
     (function () {
@@ -548,10 +548,10 @@
   <div id="app">
     <header class="bar">
       <h1>AstraMeter</h1>
-      <span class="chip" id="header-chip"><span class="glyph" aria-hidden="true">…</span>Connexion</span>
+      <span class="chip" id="header-chip"><span class="glyph" aria-hidden="true">…</span>Connecting</span>
       <span class="spacer"></span>
       <span class="ver" id="astra-ver"></span>
-      <button class="btn sm" id="btn-theme" type="button" title="Changer de thème (auto / clair / sombre)">Theme</button>
+      <button class="btn sm" id="btn-theme" type="button" title="Switch between light, dark and automatic">Theme</button>
     </header>
 
     <nav class="tabs">
@@ -560,19 +560,19 @@
       <a class="tab" href="/#/sources">Power source</a>
       <a class="tab" href="/#/config">Configuration</a>
       <a class="tab" href="/#/diagnostics">Diagnostics</a>
-      <a class="tab" href="/schedule" aria-current="page">Planning</a>
+      <a class="tab" href="/schedule" aria-current="page">Schedule</a>
     </nav>
 
     <main>
       <div class="banner err unsaved-banner" id="offline-banner">
-        <span id="offline-text">Perte de contact avec AstraMeter…</span>
+        <span id="offline-text">Lost contact with AstraMeter…</span>
       </div>
 
       <div class="banner warn unsaved-banner" id="unsaved-banner">
-        <span>Modifications non enregistrées dans le planning.</span>
+        <span>Unsaved changes in schedule.</span>
         <div class="row" style="gap: 8px;">
-          <button class="btn sm" id="btn-discard" type="button">Annuler</button>
-          <button class="btn sm primary" id="btn-save-banner" type="button">Enregistrer</button>
+          <button class="btn sm" id="btn-discard" type="button">Discard</button>
+          <button class="btn sm primary" id="btn-save-banner" type="button">Save</button>
         </div>
       </div>
 
@@ -580,20 +580,20 @@
         <div class="card">
           <h2>AstraMeter</h2>
           <div class="stat-figure" id="stat-astra">—</div>
-          <div class="stat-sub" id="stat-grid">Réseau P1 : —</div>
+          <div class="stat-sub" id="stat-grid">Grid P1: —</div>
         </div>
         <div class="card">
-          <h2>Batterie détectée</h2>
+          <h2>Detected battery</h2>
           <div class="stat-figure" id="stat-battery">—</div>
           <div class="stat-sub" id="stat-battery-mode">—</div>
         </div>
         <div class="card">
-          <h2>Créneau actif</h2>
+          <h2>Active slot</h2>
           <div class="stat-figure" id="stat-slot">—</div>
           <div class="stat-sub" id="stat-season">—</div>
         </div>
         <div class="card">
-          <h2>Prochaine bascule</h2>
+          <h2>Next transition</h2>
           <div class="stat-figure" id="stat-next">—</div>
           <div class="stat-sub" id="stat-clock">—</div>
         </div>
@@ -601,29 +601,29 @@
 
       <section class="card">
         <div class="card-head">
-          <h2>Actions rapides &amp; Activation</h2>
+          <h2>Quick actions &amp; Activation</h2>
           <div class="row" style="gap: 8px;">
             <button class="btn sm" type="button" onclick="quickOverride('charge', 800)">⚡ Charge 800 W</button>
             <button class="btn sm" type="button" onclick="quickOverride('charge', 2500)">⚡ Charge 2500 W</button>
-            <button class="btn sm" type="button" onclick="quickOverride('idle', 0)">⏸ Veille 0 W</button>
-            <button class="btn sm" type="button" onclick="quickOverride('auto', 0)">♻ Mode Auto</button>
-            <button class="btn sm" id="btn-sync" type="button">⟳ Synchroniser</button>
-            <button class="btn sm primary" id="btn-save" type="button">Enregistrer le planning</button>
+            <button class="btn sm" type="button" onclick="quickOverride('idle', 0)">⏸ Idle 0 W</button>
+            <button class="btn sm" type="button" onclick="quickOverride('auto', 0)">♻ Auto mode</button>
+            <button class="btn sm" id="btn-sync" type="button">⟳ Sync now</button>
+            <button class="btn sm primary" id="btn-save" type="button">Save schedule</button>
           </div>
         </div>
         <div class="row">
           <label class="switch-label">
             <input type="checkbox" id="cfg-enabled" />
-            <span>Scheduler activé</span>
+            <span>Scheduler enabled</span>
           </label>
           <label class="switch-label">
             <input type="checkbox" id="cfg-sync-startup" />
-            <span>Synchroniser automatiquement au démarrage</span>
+            <span>Automatically sync on startup</span>
           </label>
           <div class="field" style="min-width: 240px;">
-            <span class="name">Batterie cible</span>
+            <span class="name">Target battery</span>
             <select id="cfg-target">
-              <option value="all|all">Toutes les batteries</option>
+              <option value="all|all">All batteries</option>
             </select>
           </div>
         </div>
@@ -631,23 +631,23 @@
 
       <section class="card">
         <div class="card-head">
-          <h2>Saison active &amp; Hors saison</h2>
+          <h2>Active season &amp; Off-season</h2>
           <div class="row" style="gap: 8px;">
-            <button class="btn sm" type="button" onclick="setMonths([11,12,1,2,3])">Hiver (Nov–Mar)</button>
-            <button class="btn sm" type="button" onclick="setMonths([1,2,3,4,5,6,7,8,9,10,11,12])">Toute l'année</button>
+            <button class="btn sm" type="button" onclick="setMonths([11,12,1,2,3])">Winter (Nov–Mar)</button>
+            <button class="btn sm" type="button" onclick="setMonths([1,2,3,4,5,6,7,8,9,10,11,12])">All year</button>
           </div>
         </div>
         <div class="field" style="margin-bottom: 12px;">
-          <span class="name">Mois où le planning ci-dessous s'applique</span>
+          <span class="name">Months when this schedule is active</span>
           <div class="pill-group" id="months-pills"></div>
         </div>
         <div class="row">
           <div class="field" style="min-width: 260px;">
-            <span class="name">Comportement hors saison</span>
+            <span class="name">Off-season behavior</span>
             <select id="cfg-off-action">
-              <option value="auto">Mode Auto (autoconsommation)</option>
-              <option value="idle">Veille (0 W)</option>
-              <option value="none">Ne rien faire (laisser tel quel)</option>
+              <option value="auto">Auto mode (self-consumption)</option>
+              <option value="idle">Idle (0 W)</option>
+              <option value="none">Do nothing (leave unchanged)</option>
             </select>
           </div>
         </div>
@@ -655,22 +655,22 @@
 
       <section class="card">
         <div class="card-head">
-          <h2>Créneaux horaires</h2>
+          <h2>Time slots</h2>
           <div class="row" style="gap: 8px;">
-            <button class="btn sm" type="button" id="btn-preset-wallonie">Modèle Bihoraire Wallonie 2026</button>
-            <button class="btn sm primary" type="button" id="btn-add-rule">+ Ajouter un créneau</button>
+            <button class="btn sm" type="button" id="btn-preset-wallonie">Wallonia 2026 Dual-Tariff Preset</button>
+            <button class="btn sm primary" type="button" id="btn-add-rule">+ Add slot</button>
           </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Actif</th>
-                <th>Heure</th>
-                <th>Jours</th>
+                <th>Enabled</th>
+                <th>Time</th>
+                <th>Days</th>
                 <th>Action</th>
-                <th>Puissance (W)</th>
-                <th>Libellé</th>
+                <th>Power (W)</th>
+                <th>Label</th>
                 <th></th>
               </tr>
             </thead>
@@ -681,21 +681,21 @@
 
       <section class="card">
         <div class="card-head">
-          <h2>Historique récent</h2>
+          <h2>Recent history</h2>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Date / Heure</th>
-                <th>Déclencheur</th>
+                <th>Date / Time</th>
+                <th>Trigger</th>
                 <th>Action</th>
-                <th>Libellé</th>
-                <th>Résultat</th>
+                <th>Label</th>
+                <th>Result</th>
               </tr>
             </thead>
             <tbody id="history-tbody">
-              <tr><td colspan="5" style="color: var(--text-dim);">Aucun événement enregistré.</td></tr>
+              <tr><td colspan="5" style="color: var(--text-dim);">No events recorded yet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -708,14 +708,14 @@
   <script>
     const THEME_KEY = "astrameter.theme";
     const THEMES = ["auto", "light", "dark"];
-    const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"];
-    const DAYS = ["L", "M", "M", "J", "V", "S", "D"];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
     const ACTION_LABELS = {
-      charge: "Charge forcée",
-      discharge: "Décharge forcée",
-      idle: "Veille (0 W)",
-      auto: "Mode Auto",
-      none: "Ne rien faire",
+      charge: "Forced charge",
+      discharge: "Forced discharge",
+      idle: "Idle (0 W)",
+      auto: "Auto mode",
+      none: "Do nothing",
     };
 
     let serverConfig = null;
@@ -772,9 +772,9 @@
 
     function formatActionChip(action, powerW) {
       if (action === "charge") return chip("charge", "⚡", `Charge ${powerW} W`);
-      if (action === "discharge") return chip("discharge", "▲", `Décharge ${powerW} W`);
-      if (action === "idle") return chip("", "⏸", "Veille 0 W");
-      if (action === "auto") return chip("ok", "●", "Mode Auto");
+      if (action === "discharge") return chip("discharge", "▲", `Discharge ${powerW} W`);
+      if (action === "idle") return chip("", "⏸", "Idle 0 W");
+      if (action === "auto") return chip("ok", "●", "Auto mode");
       return chip("", "•", action);
     }
 
@@ -791,20 +791,20 @@
 
       if (astrameter.online) {
         hdrChip.className = "chip ok";
-        hdrChip.innerHTML = `<span class="glyph" aria-hidden="true">●</span>Connecté`;
+        hdrChip.innerHTML = `<span class="glyph" aria-hidden="true">●</span>Connected`;
         offlineBanner.className = "banner err unsaved-banner";
-        astraEl.innerHTML = chip("ok", "●", "Connecté");
+        astraEl.innerHTML = chip("ok", "●", "Connected");
         gridEl.textContent = astrameter.grid_total_w != null
-          ? `Réseau P1 : ${Math.round(astrameter.grid_total_w)} W`
-          : "Réseau P1 : —";
+          ? `Grid P1: ${Math.round(astrameter.grid_total_w)} W`
+          : "Grid P1: —";
       } else {
         hdrChip.className = "chip err";
-        hdrChip.innerHTML = `<span class="glyph" aria-hidden="true">✕</span>Hors ligne`;
+        hdrChip.innerHTML = `<span class="glyph" aria-hidden="true">✕</span>Offline`;
         offlineBanner.className = "banner err unsaved-banner show";
         document.getElementById("offline-text").textContent =
-          `Perte de contact avec AstraMeter (${astrameter.error || "injoignable"}).`;
-        astraEl.innerHTML = chip("err", "✕", "Hors ligne");
-        gridEl.textContent = astrameter.error || "Injoignable";
+          `Lost contact with AstraMeter (${astrameter.error || "unreachable"}).`;
+        astraEl.innerHTML = chip("err", "✕", "Offline");
+        gridEl.textContent = astrameter.error || "Unreachable";
       }
 
       const batEl = document.getElementById("stat-battery");
@@ -813,16 +813,16 @@
       if (consumers.length > 0) {
         const c = consumers[0];
         const statusChip = c.expired
-          ? chip("err", "✕", "Expirée")
+          ? chip("err", "✕", "Expired")
           : chip("ok", "●", c.device_type || c.consumer_id);
         batEl.innerHTML = `${statusChip} <span class="stat-sub">${escapeHtml(c.last_ip || "")}</span>`;
         const modeTxt = c.manual_enabled
-          ? `Manuel (${Math.round(c.manual_target_w)} W)`
+          ? `Manual (${Math.round(c.manual_target_w)} W)`
           : `Auto (${Math.round(c.last_instructed_power_w)} W)`;
-        batModeEl.textContent = `Mode : ${modeTxt} | Mesuré : ${Math.round(c.reported_power_w)} W`;
+        batModeEl.textContent = `Mode: ${modeTxt} | Reported: ${Math.round(c.reported_power_w)} W`;
       } else {
-        batEl.innerHTML = chip("", "○", "Aucune détectée");
-        batModeEl.textContent = "En attente de la batterie…";
+        batEl.innerHTML = chip("", "○", "None detected");
+        batModeEl.textContent = "Waiting for battery…";
       }
 
       const sel = document.getElementById("cfg-target");
@@ -830,11 +830,11 @@
         ? `${draftConfig.target.device_id}|${draftConfig.target.consumer_id}`
         : `${data.config.target.device_id}|${data.config.target.consumer_id}`;
       const existingValues = new Set(["all|all"]);
-      let optsHtml = `<option value="all|all">Toutes les batteries</option>`;
+      let optsHtml = `<option value="all|all">All batteries</option>`;
       for (const c of consumers) {
         const val = `${c.device_id}|${c.consumer_id}`;
         existingValues.add(val);
-        optsHtml += `<option value="${escapeHtml(val)}">${escapeHtml(c.device_type || "Batterie")} (${escapeHtml(c.consumer_id)} — ${escapeHtml(c.last_ip)})</option>`;
+        optsHtml += `<option value="${escapeHtml(val)}">${escapeHtml(c.device_type || "Battery")} (${escapeHtml(c.consumer_id)} — ${escapeHtml(c.last_ip)})</option>`;
       }
       if (!existingValues.has(currentTarget)) {
         optsHtml += `<option value="${escapeHtml(currentTarget)}">${escapeHtml(currentTarget)}</option>`;
@@ -846,10 +846,10 @@
       const seasonEl = document.getElementById("stat-season");
       if (runtime.active_slot) {
         slotEl.innerHTML = formatActionChip(runtime.active_slot.action, runtime.active_slot.power_w);
-        seasonEl.textContent = `${runtime.active_slot.label} (${runtime.in_active_season ? "Saison active" : "Hors saison"})`;
+        seasonEl.textContent = `${runtime.active_slot.label} (${runtime.in_active_season ? "Active season" : "Off-season"})`;
       } else {
-        slotEl.innerHTML = chip("", "○", "Aucun");
-        seasonEl.textContent = runtime.in_active_season ? "Saison active" : "Hors saison";
+        slotEl.innerHTML = chip("", "○", "None");
+        seasonEl.textContent = runtime.in_active_season ? "Active season" : "Off-season";
       }
 
       const nextEl = document.getElementById("stat-next");
@@ -857,13 +857,13 @@
       if (runtime.next_transition) {
         nextEl.innerHTML = `<span>${escapeHtml(runtime.next_transition.display)}</span> ${formatActionChip(runtime.next_transition.action, runtime.next_transition.power_w)}`;
       } else {
-        nextEl.textContent = "Aucune";
+        nextEl.textContent = "None";
       }
-      clockEl.textContent = `Serveur : ${runtime.now_display} (${runtime.timezone})`;
+      clockEl.textContent = `Server: ${runtime.now_display} (${runtime.timezone})`;
 
       const histTbody = document.getElementById("history-tbody");
       if (!runtime.history || runtime.history.length === 0) {
-        histTbody.innerHTML = `<tr><td colspan="5" style="color: var(--text-dim);">Aucun événement enregistré.</td></tr>`;
+        histTbody.innerHTML = `<tr><td colspan="5" style="color: var(--text-dim);">No events recorded yet.</td></tr>`;
       } else {
         histTbody.innerHTML = runtime.history.map(h => `
           <tr>
@@ -873,7 +873,7 @@
             <td>${escapeHtml(h.label)}</td>
             <td>${h.ok
               ? chip("ok", "✓", `OK (${h.applied_count})`)
-              : `<span title="${escapeHtml((h.errors || []).join("; "))}">${chip("err", "✕", "Erreur")}</span>`
+              : `<span title="${escapeHtml((h.errors || []).join("; "))}">${chip("err", "✕", "Error")}</span>`
             }</td>
           </tr>
         `).join("");
@@ -895,7 +895,7 @@
 
       const tbody = document.getElementById("rules-tbody");
       if (!cfg.rules.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="color: var(--text-dim);">Aucun créneau défini.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="color: var(--text-dim);">No slots configured.</td></tr>`;
         return;
       }
       tbody.innerHTML = cfg.rules.map((r, idx) => {
@@ -928,10 +928,10 @@
             <td><div class="pill-group">${dayBtns}</div></td>
             <td>
               <select onchange="updateRuleAction(${idx}, this.value)">
-                <option value="charge" ${r.action === "charge" ? "selected" : ""}>Charge forcée</option>
-                <option value="idle" ${r.action === "idle" ? "selected" : ""}>Veille (0 W)</option>
-                <option value="auto" ${r.action === "auto" ? "selected" : ""}>Mode Auto</option>
-                <option value="discharge" ${r.action === "discharge" ? "selected" : ""}>Décharge forcée</option>
+                <option value="charge" ${r.action === "charge" ? "selected" : ""}>Forced charge</option>
+                <option value="idle" ${r.action === "idle" ? "selected" : ""}>Idle (0 W)</option>
+                <option value="auto" ${r.action === "auto" ? "selected" : ""}>Auto mode</option>
+                <option value="discharge" ${r.action === "discharge" ? "selected" : ""}>Forced discharge</option>
               </select>
             </td>
             <td>${powerControlHtml}</td>
@@ -961,7 +961,7 @@
       const days = draftConfig.rules[ruleIdx].days;
       const pos = days.indexOf(dayIdx);
       if (pos >= 0) {
-        if (days.length === 1) return showToast("Au moins un jour doit être sélectionné", false);
+        if (days.length === 1) return showToast("At least one day must be selected", false);
         days.splice(pos, 1);
       } else {
         days.push(dayIdx);
@@ -1003,7 +1003,7 @@
         days: [0, 1, 2, 3, 4, 5, 6],
         action: "charge",
         power_w: 800,
-        label: "Nouveau créneau",
+        label: "New slot",
       });
       setDirty(true);
       renderForm(draftConfig);
@@ -1013,15 +1013,15 @@
       draftConfig.active_months = [11, 12, 1, 2, 3];
       draftConfig.off_season_action = { action: "auto", power_w: 0 };
       draftConfig.rules = [
-        { id: "hc-nuit", enabled: true, time: "00:00", days: [0,1,2,3,4,5,6], action: "charge", power_w: 800, label: "HC Nuit (recharge)" },
-        { id: "hp-matin", enabled: true, time: "07:00", days: [0,1,2,3,4,5,6], action: "auto", power_w: 0, label: "HP Matin (auto)" },
-        { id: "hc-jour", enabled: true, time: "11:00", days: [0,1,2,3,4,5,6], action: "charge", power_w: 800, label: "HC Journée (recharge)" },
-        { id: "hp-soir", enabled: true, time: "17:00", days: [0,1,2,3,4,5,6], action: "auto", power_w: 0, label: "HP Soir (auto)" },
-        { id: "hc-veille", enabled: true, time: "22:00", days: [0,1,2,3,4,5,6], action: "idle", power_w: 0, label: "HC Soirée (veille 0 W)" },
+        { id: "hc-nuit", enabled: true, time: "00:00", days: [0,1,2,3,4,5,6], action: "charge", power_w: 800, label: "Off-peak night (charge)" },
+        { id: "hp-matin", enabled: true, time: "07:00", days: [0,1,2,3,4,5,6], action: "auto", power_w: 0, label: "Peak morning (auto)" },
+        { id: "hc-jour", enabled: true, time: "11:00", days: [0,1,2,3,4,5,6], action: "charge", power_w: 800, label: "Off-peak day (charge)" },
+        { id: "hp-soir", enabled: true, time: "17:00", days: [0,1,2,3,4,5,6], action: "auto", power_w: 0, label: "Peak evening (auto)" },
+        { id: "hc-veille", enabled: true, time: "22:00", days: [0,1,2,3,4,5,6], action: "idle", power_w: 0, label: "Off-peak evening (idle 0 W)" },
       ];
       setDirty(true);
       renderForm(draftConfig);
-      showToast("Modèle Bihoraire Wallonie 2026 chargé (pensez à Enregistrer)");
+      showToast("Wallonia 2026 Dual-Tariff preset loaded (remember to Save)");
     });
 
     document.getElementById("cfg-enabled").addEventListener("change", e => {
@@ -1054,7 +1054,7 @@
         }
         renderLiveStatus(data);
       } catch (err) {
-        showToast("Erreur de chargement : " + err.message, false);
+        showToast("Load error: " + err.message, false);
       }
     }
 
@@ -1066,12 +1066,12 @@
           body: JSON.stringify(draftConfig),
         });
         const body = await res.json();
-        if (!res.ok) throw new Error(body.error || "Erreur de validation");
+        if (!res.ok) throw new Error(body.error || "Validation error");
         serverConfig = structuredClone(body.config);
         draftConfig = structuredClone(body.config);
         renderForm(draftConfig);
         setDirty(false);
-        showToast("Planning enregistré !");
+        showToast("Schedule saved!");
         await loadSnapshot(false);
       } catch (err) {
         showToast(err.message, false);
@@ -1086,12 +1086,12 @@
         const res = await fetch("/api/schedule/sync", { method: "POST" });
         const body = await res.json();
         if (!res.ok || !body.ok) {
-          throw new Error((body.errors || [body.error || "Échec"]).join("; "));
+          throw new Error((body.errors || [body.error || "Failed"]).join("; "));
         }
-        showToast("Créneau actif appliqué à la batterie !");
+        showToast("Active slot applied to battery!");
         await loadSnapshot(false);
       } catch (err) {
-        showToast("Synchronisation : " + err.message, false);
+        showToast("Sync error: " + err.message, false);
       }
     }
 
@@ -1104,12 +1104,12 @@
         });
         const body = await res.json();
         if (!res.ok || !body.ok) {
-          throw new Error((body.errors || [body.error || "Échec"]).join("; "));
+          throw new Error((body.errors || [body.error || "Failed"]).join("; "));
         }
-        showToast(`Action "${ACTION_LABELS[action]}" appliquée !`);
+        showToast(`Action "${ACTION_LABELS[action]}" applied!`);
         await loadSnapshot(false);
       } catch (err) {
-        showToast("Forçage : " + err.message, false);
+        showToast("Override error: " + err.message, false);
       }
     }
 

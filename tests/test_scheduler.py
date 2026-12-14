@@ -261,7 +261,7 @@ class ModelsTests(unittest.TestCase):
                         "days": [4],  # Friday
                         "action": "charge",
                         "power_w": 2500,
-                        "label": "Vendredi soir",
+                        "label": "Friday night",
                     },
                     {
                         "id": "mon-morning",
@@ -270,7 +270,7 @@ class ModelsTests(unittest.TestCase):
                         "days": [0],  # Monday
                         "action": "auto",
                         "power_w": 0,
-                        "label": "Lundi matin",
+                        "label": "Monday morning",
                     },
                 ],
             }
@@ -429,14 +429,14 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
             "/#/diagnostics",
         ):
             self.assertIn(tab_href, schedule_html)
-        self.assertIn('href="/schedule" aria-current="page"', schedule_html)
+        self.assertIn('href="/schedule" aria-current="page">Schedule</a>', schedule_html)
         self.assertIn("astrameter.theme", schedule_html)
         self.assertIn("quickOverride('charge', 800)", schedule_html)
         self.assertIn("quickOverride('charge', 2500)", schedule_html)
         self.assertIn('<option value="800"', schedule_html)
         self.assertIn('<option value="2500"', schedule_html)
 
-        # 2) Proxied AstraMeter root injects native Planning tab into nav.tabs
+        # 2) Proxied AstraMeter root injects native Schedule tab into nav.tabs
         code, ctype, raw = self._req("/")
         self.assertEqual(code, 200)
         html = raw.decode("utf-8")
@@ -445,6 +445,7 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertIn("data-astrameter-schedule-tab", html)
         self.assertIn("nav.tabs", html)
         self.assertIn("/schedule", html)
+        self.assertIn('"Schedule"', html)
         self.assertNotIn("position:fixed", html)
 
         # 3) Proxied /api/status works transparently

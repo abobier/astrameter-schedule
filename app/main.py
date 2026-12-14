@@ -55,7 +55,7 @@ def main() -> int:
     )
 
     def _shutdown(signum: int, _frame: object) -> None:
-        logger.info("Signal %s reçu, arrêt en cours...", signum)
+        logger.info("Received signal %s, shutting down...", signum)
         scheduler.stop()
         server.shutdown()
 
@@ -64,7 +64,7 @@ def main() -> int:
 
     scheduler.start()
     logger.info(
-        "Interface web prête sur http://%s:%s/schedule (proxy=%s -> %s)",
+        "Web UI ready at http://%s:%s/schedule (proxy=%s -> %s)",
         listen_host,
         listen_port,
         proxy_enabled,

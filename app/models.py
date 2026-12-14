@@ -40,7 +40,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "days": [0, 1, 2, 3, 4, 5, 6],
             "action": "charge",
             "power_w": 800,
-            "label": "HC Nuit (recharge)",
+            "label": "Off-peak night (charge)",
         },
         {
             "id": "hp-matin",
@@ -49,7 +49,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "days": [0, 1, 2, 3, 4, 5, 6],
             "action": "auto",
             "power_w": 0,
-            "label": "HP Matin (auto)",
+            "label": "Peak morning (auto)",
         },
         {
             "id": "hc-jour",
@@ -58,7 +58,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "days": [0, 1, 2, 3, 4, 5, 6],
             "action": "charge",
             "power_w": 800,
-            "label": "HC Journée (recharge)",
+            "label": "Off-peak day (charge)",
         },
         {
             "id": "hp-soir",
@@ -67,7 +67,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "days": [0, 1, 2, 3, 4, 5, 6],
             "action": "auto",
             "power_w": 0,
-            "label": "HP Soir (auto)",
+            "label": "Peak evening (auto)",
         },
         {
             "id": "hc-veille",
@@ -76,7 +76,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "days": [0, 1, 2, 3, 4, 5, 6],
             "action": "idle",
             "power_w": 0,
-            "label": "HC Soirée (veille 0 W)",
+            "label": "Off-peak evening (idle 0 W)",
         },
     ],
 }
@@ -302,7 +302,7 @@ def resolve_active_slot(config: dict[str, Any], now: datetime) -> ResolvedSlot |
             slot_key="offseason",
             action=action,
             power_w=int(off.get("power_w", 0)),
-            label="Hors saison",
+            label="Off-season",
             source="offseason",
         )
 
@@ -389,7 +389,7 @@ def compute_next_transition(
             for _ in range(12):
                 if probe.month not in active_months:
                     candidates.append(
-                        (probe, off_action, int(off.get("power_w", 0)), "Passage hors saison")
+                        (probe, off_action, int(off.get("power_w", 0)), "Entering off-season")
                     )
                     break
                 probe = _next_month_start(probe)
