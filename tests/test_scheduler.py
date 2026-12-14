@@ -252,7 +252,7 @@ class ModelsTests(unittest.TestCase):
             )
             self.assertEqual(valid_cfg["rules"][0]["power_w"], valid_w)
 
-    def test_bihoraire_wallonie_2026_slots_and_seasons(self) -> None:
+    def test_winter_dual_tariff_slots_and_seasons(self) -> None:
         cfg = copy.deepcopy(DEFAULT_CONFIG)
 
         checks = [
@@ -471,6 +471,8 @@ class SchedulerAndHttpIntegrationTests(unittest.TestCase):
         self.assertIn("quickOverride('charge', 2500)", schedule_html)
         self.assertIn('<option value="800"', schedule_html)
         self.assertIn('<option value="2500"', schedule_html)
+        self.assertIn("Winter Dual-Tariff Example Preset", schedule_html)
+        self.assertNotIn("Wallonia", schedule_html)
 
         # 2) Proxied AstraMeter root injects native Schedule tab into nav.tabs
         code, ctype, raw = self._req("/")

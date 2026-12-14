@@ -657,7 +657,7 @@
         <div class="card-head">
           <h2>Time slots</h2>
           <div class="row" style="gap: 8px;">
-            <button class="btn sm" type="button" id="btn-preset-wallonie">Wallonia 2026 Dual-Tariff Preset</button>
+            <button class="btn sm" type="button" id="btn-preset-winter-dual-tariff">Winter Dual-Tariff Example Preset</button>
             <button class="btn sm primary" type="button" id="btn-add-rule">+ Add slot</button>
           </div>
         </div>
@@ -1003,7 +1003,7 @@
       renderForm(draftConfig);
     });
 
-    document.getElementById("btn-preset-wallonie").addEventListener("click", () => {
+    document.getElementById("btn-preset-winter-dual-tariff").addEventListener("click", () => {
       draftConfig.active_months = [11, 12, 1, 2, 3];
       draftConfig.off_season_action = { action: "auto", power_w: 0 };
       draftConfig.rules = [
@@ -1015,7 +1015,7 @@
       ];
       setDirty(true);
       renderForm(draftConfig);
-      showToast("Wallonia 2026 Dual-Tariff preset loaded (remember to Save)");
+      showToast("Winter dual-tariff example preset loaded (remember to Save)");
     });
 
     document.getElementById("cfg-enabled").addEventListener("change", e => {
